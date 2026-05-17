@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE LAST BEACON | Mission Control</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 3D Canvas -->
+    <canvas id="canvas3d"></canvas>
+
+    <!-- Overlay UI -->
+    <div id="ui-overlay">
+        <!-- Setup Screen -->
+        <div id="setup-screen" class="panel">
+            <h1>INITIATING MISSION CONTROL</h1>
+            
+            <div id="setup-main">
+                <button id="host-mode-btn" class="big-btn">HOST NEW MISSION</button>
+                <div class="divider">OR</div>
+                <button id="join-mode-btn" class="big-btn secondary">JOIN EXISTING MISSION</button>
+            </div>
+
+            <!-- Host Config (Hidden) -->
+            <div id="host-config" class="hidden">
+                <div class="input-group">
+                    <p class="mission-tag">COMMANDER AUTHENTICATION</p>
+                    <button id="generate-session-btn" class="big-btn">GENERATE NEW HOST ID</button>
+                    
+                    <div id="session-active-zone" class="hidden">
+                        <div class="label">ACTIVE HOST ID:</div>
+                        <div id="new-host-id" class="glitch-text" style="font-size: 3rem; color: var(--cyan);">----</div>
+                        <label for="team-count">NUMBER OF BEACON TEAMS (1-30):</label>
+                        <input type="number" id="team-count" min="1" max="30" value="5">
+                        <button id="start-host-btn">START GLOBAL SYNC</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Join Config (Hidden) -->
+            <div id="join-config" class="hidden">
+                <div class="input-group">
+                    <p class="mission-tag">RECRUITMENT PROTOCOL</p>
+                    <label for="student-name-input">FULL NAME(S) (FOR CERTIFICATION):</label>
+                    <input type="text" id="student-name-input" placeholder="e.g. Alice, Bob, and Charlie">
+
+                    <label for="session-code">ENTER 4-DIGIT HOST ACCESS KEY:</label>
+                    <input type="text" id="session-code" placeholder="XXXX" maxlength="4">
+                    <button id="check-code-btn">FETCH ASSIGNED TEAMS</button>
+                    
+                    <div id="team-select-zone" class="hidden">
+                        <label for="team-selector">SELECT YOUR SIGNAL NODE:</label>
+                        <select id="team-selector">
+                            <option value="">-- SELECT TEAM --</option>
+                        </select>
+                        <button id="start-join-btn">ENLIST IN THE FLEET</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="session-display" class="hidden">SESSION CODE: <span id="current-code">----</span></div>
+        </div>
+
+        <!-- Dashboard Screen (Hidden initially) -->
+        <div id="dashboard" class="hidden">
+            <!-- Mission Briefing Modal -->
+            <div id="briefing-modal" class="panel hidden">
+                <div class="modal-tabs">
+                    <button class="tab-btn active" data-tab="tab-mission">MISSION</button>
+                    <button class="tab-btn" data-tab="tab-intel">INTEL</button>
+                    <button class="tab-btn" data-tab="tab-tech">TECH</button>
+                    <button id="close-modal">×</button>
+                </div>
+                
+                <div id="tab-mission" class="tab-content">
+                    <h2 id="modal-team-name">Team Name</h2>
+                    <p class="mission-tag">OBJECTIVE: MISSION <span id="modal-mission-num">0</span></p>
+                    <div id="mission-challenge" class="challenge-box">Challenge Details...</div>
+                    <textarea id="code-input" placeholder="PASTE YOUR loop() CODE HERE..."></textarea>
+                    <div id="validation-msg"></div>
+                    <button id="verify-btn">VERIFY INTEGRITY</button>
+                </div>
+
+                <div id="tab-intel" class="tab-content hidden">
+                    <h3>MISSION LORE</h3>
+                    <div id="mission-lore" class="lore-text">Lore content here...</div>
+                </div>
+
+                <div id="tab-tech" class="tab-content hidden">
+                    <h3>TECHNICAL SPECS</h3>
+                    <div id="mission-tech" class="tech-docs">Technical documentation here...</div>
+                </div>
+            </div>
+
+            <button id="roadmap-btn">🗺️ CAMPAIGN ROADMAP</button>
+
+            <div id="roadmap-overlay" class="panel hidden">
+                <div class="panel-header">
+                    MISSION ROADMAP
+                    <button id="close-roadmap">×</button>
+                </div>
+                <div class="roadmap-grid">
+                    <div class="roadmap-item" data-m="0">1. THE SPARK</div>
+                    <div class="roadmap-item" data-m="1">2. IGNITION</div>
+                    <div class="roadmap-item" data-m="2">3. SHIELD</div>
+                    <div class="roadmap-item" data-m="3">4. CLIMATE</div>
+                    <div class="roadmap-item" data-m="4">5. TRACE</div>
+                    <div class="roadmap-item" data-m="5">6. UPLINK</div>
+                    <div class="roadmap-item" data-m="6">7. THE BEACON</div>
+                </div>
+            </div>
+
+            <div id="exam-modal" class="panel hidden">
+                <div class="panel-header">
+                    <span class="glitch-text" data-text="CERTIFICATION EXAM">CERTIFICATION EXAM</span>
+                    <button id="close-exam">×</button>
+                </div>
+                <div id="exam-content">
+                    <p class="mission-tag">TOPIC: IOT ARCHITECTURE & LOGIC</p>
+                    <div id="question-container">
+                        <h3 id="question-text">Question goes here?</h3>
+                        <div id="options-grid"></div>
+                    </div>
+                    <div id="exam-progress">Question 1 of 5</div>
+                </div>
+            </div>
+
+            <div id="certificate-modal" class="panel hidden">
+                <div class="victory-content">
+                    <h1 class="glitch-text" data-text="MASTER CERTIFIED">MASTER CERTIFIED</h1>
+                    <div id="certificate-preview">
+                        <div class="cert-frame">
+                            <div class="cert-title">THE LAST BEACON</div>
+                            <div class="cert-award">CERTIFICATE OF MERIT</div>
+                            <div class="cert-to">Awarded to</div>
+                            <div class="cert-name" id="final-cert-name">Agni Archers</div>
+                            <div class="cert-desc">For demonstrating mastery in IoT Hardware and Cloud Logic.</div>
+                            <div class="cert-footer">
+                                <span>ARI-A SYSTEM AI</span>
+                                <span>COMMANDER [USER]</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="download-cert-btn">📥 DOWNLOAD CERTIFICATE</button>
+                </div>
+            </div>
+            <div id="intro-overlay" class="hidden">
+                <div id="intro-backdrop"></div>
+                <div id="intro-text">
+                    <h1 class="glitch-text" data-text="THE LAST BEACON">THE LAST BEACON</h1>
+                    <p class="mission-tag">SECTOR 7 - INITIATION PROTOCOL</p>
+                    <div class="scroll-container">
+                        <div class="scrolling-text">
+                            THE YEAR IS 2084. THE GLOBAL POWER GRID HAS COLLAPSED. <br><br>
+                            THE ARCHIPELAGO OF SECTOR 7 IS THE LAST HOPE FOR THE SURVIVING FLEET. <br><br>
+                            YOU ARE THE ELITE SIGNAL ENGINEERS CHARGED WITH REBUILDING THE BEACON NETWORK. <br><br>
+                            EACH NODE MUST BE SYNCHRONIZED THROUGH PHYSICAL HARDWARE AND CLOUD UPLINKS. <br><br>
+                            THE GREAT DARK IS CLOSING IN. <br><br>
+                            INITIALIZING SECURE LINK... <br><br>
+                            SYNCING RELAY NODES... <br><br>
+                            GOOD LUCK, COMMANDER.
+                        </div>
+                    </div>
+                    <button id="skip-intro">ESTABLISH LINK ></button>
+                </div>
+            </div>
+            <!-- Left Panel: Mission Status -->
+            <div id="mission-panel" class="panel">
+                <div class="panel-header">
+                    <span class="glitch-text" data-text="MISSION STATUS">MISSION STATUS</span>
+                    <button id="toggle-mission-panel">▲</button>
+                </div>
+                <div id="team-list">
+                    <!-- Teams will be injected here -->
+                </div>
+            </div>
+
+            <!-- Bottom Right: A.R.I.A. Log -->
+            <div id="aria-log" class="panel">
+                <div class="panel-header">A.R.I.A. SYSTEM LOG</div>
+                <div id="log-content">
+                    <div class="log-entry">> Initializing A.R.I.A. v4.2...</div>
+                    <div class="log-entry">> Checking Life Support... STABLE</div>
+                    <div class="log-entry">> Beacon Signal... WEAK</div>
+                </div>
+            </div>
+
+            <!-- Live Intel Panel (Collapsible) -->
+            <div id="live-intel-panel" class="panel collapsed">
+                <div class="panel-header">
+                    <span class="glitch-text" data-text="SECTOR 7: LIVE INTEL">SECTOR 7: LIVE INTEL</span>
+                    <button id="close-intel">×</button>
+                </div>
+                <div id="intel-content">
+                    <div id="intel-stats">
+                        <div class="stat-item">ACTIVE NODES: <span id="intel-active-nodes">0</span></div>
+                        <div class="stat-item">LAST SYNC: <span id="intel-last-sync">--:--:--</span></div>
+                    </div>
+                    <div id="intel-log">
+                        <!-- Real-time logs from sync_logs will appear here -->
+                        <div class="log-entry system">> INITIALIZING INTEL FEED...</div>
+                    </div>
+                    <div id="intel-actions">
+                        <button id="export-data-btn" class="mini-btn">📥 EXPORT CSV</button>
+                        <button id="purge-data-btn" class="mini-btn danger">☢️ PURGE LOGS</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Right: Global Progress -->
+            <div id="global-status" class="panel">
+                <div class="label">GLOBAL SYNC</div>
+                <div id="global-percent">0%</div>
+                <div class="sync-bar"><div id="global-bar-fill"></div></div>
+                <div id="mission-session-info">CHANNEL: <span id="dash-session-code">----</span></div>
+                <button id="web-serial-btn" class="mini-btn">🔌 ESTABLISH SERIAL LINK</button>
+            </div>
+        </div>
+
+        <!-- Victory Overlay -->
+        <div id="victory-overlay" class="hidden">
+            <div class="victory-content">
+                <h1 class="glitch-text" data-text="MISSION ACCOMPLISHED">MISSION ACCOMPLISHED</h1>
+                <p>THE BEACON IS FULLY RESTORED. RESCUE SIGNAL TRANSMITTED.</p>
+                <div class="victory-actions">
+                    <button class="big-btn" onclick="window.downloadCertificate()">🎓 DOWNLOAD CERTIFICATE</button>
+                    <button class="big-btn secondary" onclick="location.reload()">🔄 RE-INITIATE SYSTEMS</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js and App Logic -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+                "@tweenjs/tween.js": "https://unpkg.com/@tweenjs/tween.js@23.1.1/dist/tween.esm.js"
+            }
+        }
+    </script>
+    <script type="module" src="./app.js"></script>
+</body>
+</html>

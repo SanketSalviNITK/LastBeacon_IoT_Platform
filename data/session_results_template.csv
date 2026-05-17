@@ -1,0 +1,2 @@
+team_name,session_id,mission_1_time,mission_2_time,mission_3_time,mission_4_time,mission_5_time,mission_6_time,mission_7_time,total_time_mins,bugs_encountered,survey_score
+TeamName,HOST_ID,HH:MM:SS,HH:MM:SS,HH:MM:SS,HH:MM:SS,HH:MM:SS,HH:MM:SS,HH:MM:SS,0,0,0
