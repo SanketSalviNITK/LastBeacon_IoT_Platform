@@ -1,0 +1,31 @@
+﻿cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "The Last Beacon: A Gamified IoT Workshop Platform"
+abstract: >
+  The Last Beacon is a gamified, narrative-driven IoT workshop platform for classroom
+  deployment. It includes a 7-mission progressive curriculum, the BeaconAria Arduino
+  abstraction library, and a real-time 3D facilitator dashboard with hybrid
+  USB Serial and cloud synchronization architecture.
+authors:
+  - family-names: Salvi
+    given-names: Sanket
+    affiliation: "Department of Computer Engineering, MIT-WPU Pune"
+    email: sanket.salvi@mitwpu.edu.in
+repository-code: "https://github.com/SanketSalviNITK/LastBeacon_IoT_Platform"
+url: "https://github.com/SanketSalviNITK/LastBeacon_IoT_Platform"
+doi: "10.5281/zenodo.20254057"
+license: MIT
+version: "1.0.0"
+date-released: "2026-05-17"
+keywords:
+  - IoT
+  - Arduino
+  - ESP8266
+  - gamification
+  - workshop
+  - education
+  - embedded systems
+  - cloud synchronization
+  - Supabase
+  - NodeMCU
