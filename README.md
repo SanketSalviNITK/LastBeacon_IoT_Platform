@@ -5,8 +5,7 @@
 [![Platform](https://img.shields.io/badge/Platform-ESP8266%20%7C%20ESP32-orange)](https://www.arduino.cc/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20254057.svg)](https://doi.org/10.5281/zenodo.20254057)
 
-> **Replication package for:** *"The Last Beacon: Design and Implementation of a Gamified, Hybrid Serial-Cloud IoT Workshop Platform Based on ESP8266"*
-> Submitted to: MDPI Electronics
+> **Replication package for:** *"Replication package for The Last Beacon gamified IoT learning platform"*
 
 ---
 
@@ -52,22 +51,7 @@ const SUPABASE_ANON_KEY = "your-anon-public-key";
 Search **BeaconAria** in Arduino IDE Library Manager, or install from:
 https://github.com/SanketSalviNITK/Beacon_ARIA
 
----
-
-## Citation
-
-```bibtex
-@article{salvi2026lastbeacon,
-  title     = {The Last Beacon: Design and Implementation of a Gamified, Hybrid Serial-Cloud IoT Workshop Platform Based on ESP8266},
-  author    = {Salvi, Sanket},
-  journal   = {Electronics},
-  year      = {2026},
-  publisher = {MDPI},
-  doi       = {10.5281/zenodo.20254057}
-}
-```
-
----
+--
 
 ## Archive
 
