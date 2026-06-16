@@ -22,11 +22,12 @@ This repository contains the complete implementation of **The Last Beacon** — 
 
 ```
 LastBeacon_IoT_Platform/
-├── missions/          <- 7 Arduino sketches (student-facing code)
-├── library/           <- BeaconAria Arduino Library (src + examples)
-├── dashboard/         <- Web-based 3D facilitator dashboard
+├── missions.json      <- Canonical mission contract (single source of truth)
+├── library/           <- BeaconAria Arduino library (src + examples = the 7 missions + bonus)
+├── dashboard/         <- Real-time 3D facilitator dashboard
+├── instruments/       <- Evaluation instruments
 ├── docs/              <- Replication & setup guide
-├── figures/           <- Architecture SVGs, UI screenshots, hardware photos
+├── figures/           <- Architecture figures, UI screenshots, hardware photos
 ├── data/              <- Session data schema template
 ├── CITATION.cff       <- Machine-readable citation
 └── LICENSE            <- MIT License
