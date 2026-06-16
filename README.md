@@ -3,9 +3,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Arduino Library](https://img.shields.io/badge/Arduino-BeaconAria_Library-blue?logo=arduino)](https://github.com/SanketSalviNITK/Beacon_ARIA)
 [![Platform](https://img.shields.io/badge/Platform-ESP8266%20%7C%20ESP32-orange)](https://www.arduino.cc/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20254057.svg)](https://doi.org/10.5281/zenodo.20254057)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20254056.svg)](https://doi.org/10.5281/zenodo.20254056)
 
-> **Replication package for:** *"Replication package for The Last Beacon gamified IoT learning platform"*
+> **Replication package for:** *The Last Beacon: Narrative, Dependency-Chained Gamification with Hardware-Attested Progress for Hands-On IoT Education.*
 
 ---
 
@@ -13,8 +13,8 @@
 
 This repository contains the complete implementation of **The Last Beacon** — a gamified, narrative-driven IoT workshop platform designed for classroom deployment. The system comprises a 7-mission progressive curriculum, a custom Arduino abstraction library (BeaconAria), and a real-time 3D facilitator dashboard. The platform uses a hybrid communication architecture — USB Serial token handshaking for early missions (1-5) and WiFi-based cloud synchronization via Supabase for advanced missions (6-7) — enabling graceful degradation in low-connectivity classroom environments.
 
-**Author:** Dr. Sanket Salvi, Department of Computer Engineering, MIT-WPU Pune
-**Contact:** sanket.salvi@mitwpu.edu.in | **GitHub:** [SanketSalviNITK](https://github.com/SanketSalviNITK)
+**Authors:** Sanket Salvi (MIT-WPU, Pune, India); Geetha V (NIT Karnataka, India); Varadraj Gurupur (University of Central Florida, USA); Lalit Garg (University of Malta, Malta).
+**Corresponding author:** Sanket Salvi — sanket.salvi@mitwpu.edu.in | **GitHub:** [SanketSalviNITK](https://github.com/SanketSalviNITK)
 
 ---
 

@@ -1,31 +1,45 @@
-﻿cff-version: 1.2.0
+cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "The Last Beacon: A Gamified IoT Workshop Platform"
+title: "The Last Beacon: A Gamified IoT Learning Platform"
 abstract: >
-  The Last Beacon is a gamified, narrative-driven IoT workshop platform for classroom
-  deployment. It includes a 7-mission progressive curriculum, the BeaconAria Arduino
-  abstraction library, and a real-time 3D facilitator dashboard with hybrid
-  USB Serial and cloud synchronization architecture.
+  The Last Beacon is a gamified, narrative-driven IoT learning platform for classroom
+  deployment. It comprises a seven-mission dependency-chained curriculum, the BeaconAria
+  Arduino abstraction library, and a real-time multiplayer 3D facilitator dashboard with
+  hybrid USB-serial and cloud (Supabase) synchronization based on hardware-attested
+  progress. The package includes firmware, the library, the dashboard, the canonical
+  mission contract, documentation, and evaluation instruments.
 authors:
   - family-names: Salvi
     given-names: Sanket
-    affiliation: "Department of Computer Engineering, MIT-WPU Pune"
+    affiliation: "Dr. Vishwanath Karad MIT World Peace University, Pune, India"
     email: sanket.salvi@mitwpu.edu.in
+  - family-names: V
+    given-names: Geetha
+    affiliation: "National Institute of Technology Karnataka, Surathkal, India"
+    email: geetha.v@nitk.ac.in
+  - family-names: Gurupur
+    given-names: Varadraj
+    affiliation: "University of Central Florida, Orlando, FL, USA"
+    email: varadraj.gurupur@ucf.edu
+  - family-names: Garg
+    given-names: Lalit
+    affiliation: "University of Malta, Msida, Malta"
+    email: lalit.garg@um.edu.mt
 repository-code: "https://github.com/SanketSalviNITK/LastBeacon_IoT_Platform"
 url: "https://github.com/SanketSalviNITK/LastBeacon_IoT_Platform"
-doi: "10.5281/zenodo.20254057"
+doi: "10.5281/zenodo.20254056"
 license: MIT
-version: "1.0.0"
-date-released: "2026-05-17"
+version: "1.1.0"
+date-released: "2026-06-15"
 keywords:
-  - IoT
+  - IoT education
   - Arduino
   - ESP8266
   - gamification
-  - workshop
-  - education
+  - hardware-attested progress
+  - learning analytics
   - embedded systems
-  - cloud synchronization
+  - physical computing
   - Supabase
   - NodeMCU

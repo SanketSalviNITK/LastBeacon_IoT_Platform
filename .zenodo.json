@@ -1,0 +1,25 @@
+{
+  "title": "The Last Beacon: A Gamified IoT Learning Platform",
+  "description": "Replication package for The Last Beacon, a gamified, narrative-driven IoT learning platform for classroom deployment. It comprises a seven-mission dependency-chained curriculum, the BeaconAria Arduino abstraction library, and a real-time multiplayer 3D facilitator dashboard with hybrid USB-serial and cloud (Supabase) synchronization based on hardware-attested progress. The package includes firmware, the library, the dashboard, the canonical mission contract (missions.json), documentation, and evaluation instruments.",
+  "upload_type": "software",
+  "license": "MIT",
+  "version": "1.1.0",
+  "access_right": "open",
+  "keywords": [
+    "IoT education",
+    "gamification",
+    "hardware-attested progress",
+    "Arduino",
+    "ESP8266",
+    "learning analytics",
+    "embedded systems",
+    "physical computing",
+    "Supabase"
+  ],
+  "creators": [
+    { "name": "Salvi, Sanket", "affiliation": "Dr. Vishwanath Karad MIT World Peace University, Pune, India" },
+    { "name": "V, Geetha", "affiliation": "National Institute of Technology Karnataka, Surathkal, India" },
+    { "name": "Gurupur, Varadraj", "affiliation": "University of Central Florida, Orlando, FL, USA" },
+    { "name": "Garg, Lalit", "affiliation": "University of Malta, Msida, Malta" }
+  ]
+}
