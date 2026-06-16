@@ -128,7 +128,7 @@ All examples are available under `File → Examples → BeaconAria` in Arduino I
 | `Mission5_Radar` | Ultrasonic | Pulse Timing |
 | `Mission6_Eden` | DHT22 + Cloud | 1-Wire, Telemetry |
 | `Mission7_Beacon` | Final Integration | Double-Key Auth |
-| `Mission9_Industrial` | ThingSpeak | Multi-platform IoT |
+| `Mission8_Industrial` | ThingSpeak | Multi-platform IoT *(bonus)* |
 
 ---
 

@@ -128,18 +128,52 @@
             </div>
 
             <div id="certificate-modal" class="panel hidden">
+                <button class="close-btn" id="close-cert">✕</button>
                 <div class="victory-content">
                     <h1 class="glitch-text" data-text="MASTER CERTIFIED">MASTER CERTIFIED</h1>
                     <div id="certificate-preview">
                         <div class="cert-frame">
+                            <!-- Decorative Gold Corners -->
+                            <div class="corner corner-tl"></div>
+                            <div class="corner corner-tr"></div>
+                            <div class="corner corner-bl"></div>
+                            <div class="corner corner-br"></div>
+                            
+                            <div class="inner-frame"></div>
+
+                            <!-- Glowing watermark seal in background -->
+                            <div class="seal-container">
+                                <svg class="seal-svg" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" stroke-width="0.5" stroke-dasharray="2 1" />
+                                    <circle cx="50" cy="50" r="40" stroke-width="0.3" />
+                                    <polygon points="50,15 59,34 80,37 65,51 68,72 50,62 32,72 35,51 20,37 41,34" stroke-width="0.3" />
+                                </svg>
+                            </div>
+
                             <div class="cert-title">THE LAST BEACON</div>
-                            <div class="cert-award">CERTIFICATE OF MERIT</div>
-                            <div class="cert-to">Awarded to</div>
+                            <div class="cert-award">CERTIFICATE OF MASTERY</div>
+                            <div class="badge-divider"></div>
+                            
+                            <div class="cert-to">This is to officially recognize</div>
                             <div class="cert-name" id="final-cert-name">Agni Archers</div>
-                            <div class="cert-desc">For demonstrating mastery in IoT Hardware and Cloud Logic.</div>
+                            <div class="cert-desc">For successfully establishing a secure hardware-to-cloud telemetry uplink, completing the intensive multi-relay signal protocol, and masterfully synchronizing the final pulse on the Dharani Island Beacon Network.</div>
+                            
                             <div class="cert-footer">
-                                <span>ARI-A SYSTEM AI</span>
-                                <span>COMMANDER [USER]</span>
+                                <div class="signature-block">
+                                    <div class="signature">Dr. Sanket Salvi</div>
+                                    <div class="sign-line">Dr. Sanket Salvi</div>
+                                    <div class="sign-title">Assistant Professor, MIT-WPU</div>
+                                </div>
+                                <div class="signature-block">
+                                    <div class="signature" style="letter-spacing: 1px;">A.R.I.A.</div>
+                                    <div class="sign-line">Ari-A System AI</div>
+                                    <div class="sign-title">Sector 7 Cybernetic Intel</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Cryptographic Telemetry Stamp -->
+                            <div class="validation-footer">
+                                VALIDATION HASH: 0x8F9B2C4E978F | PROTOCOL: LB-2084-SEC7 | STATUS: VERIFIED & DEPLOYED
                             </div>
                         </div>
                     </div>
@@ -175,6 +209,8 @@
                 <div id="team-list">
                     <!-- Teams will be injected here -->
                 </div>
+                <!-- Fixed Dynamic Actions Container -->
+                <div id="mission-actions" class="hidden"></div>
             </div>
 
             <!-- Bottom Right: A.R.I.A. Log -->

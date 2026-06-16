@@ -5,7 +5,7 @@
  * Objective: Use the proximity sensors to detect intruders in Sector 7.
  * 
  * --- WIRING ---
- * IR Sensor: D5
+ * IR Sensor: D6
  * LED Red: D1
  * --------------
  */
@@ -17,7 +17,7 @@ BeaconAria aria(TEAM_KEY, HOST_ID);
 
 void setup() {
   aria.begin();
-  pinMode(D5, INPUT); // IR Proximity Sensor
+  pinMode(D6, INPUT); // IR Proximity Sensor
   pinMode(D1, OUTPUT); // Alarm LED
   
   aria.log("Motion tracking online. Monitoring Sector 7 for signatures...");
@@ -27,7 +27,7 @@ void loop() {
   aria.run();
 
   // MISSION LOGIC: Detect objects via infrared
-  bool intruderDetected = (digitalRead(D5) == LOW); // Usually IR sensors pull LOW on detection
+  bool intruderDetected = (digitalRead(D6) == LOW); // Usually IR sensors pull LOW on detection
 
   if (intruderDetected) {
     digitalWrite(D1, HIGH);

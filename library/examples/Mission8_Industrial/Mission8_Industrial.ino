@@ -1,7 +1,7 @@
 #include <TheLastBeacon.h>
 
 /*
- * MISSION 9: THE INDUSTRIAL BRIDGE (OPTIONAL / ADVANCED)
+ * MISSION 8: THE INDUSTRIAL BRIDGE (OPTIONAL / BONUS)
  * Objective: Connect to a third-party industrial cloud (ThingSpeak) 
  * alongside the Last Beacon ecosystem.
  * 
@@ -64,8 +64,8 @@ void loop() {
   static int ts_count = 0;
   ts_count++;
   if (ts_count == 5) {
-      aria.syncMission(9);
-      aria.log("INDUSTRIAL BRIDGE VERIFIED.");
+      // BONUS: does NOT advance the 0-7 progress bar; this is an optional side-quest.
+      aria.log("INDUSTRIAL BRIDGE VERIFIED (bonus -- off the main progress bar).");
   }
 
   delay(20000); // ThingSpeak requires at least 15s between updates

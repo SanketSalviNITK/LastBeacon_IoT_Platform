@@ -7,7 +7,7 @@
  * 
  * --- WIRING ---
  * All previous sensors required.
- * Button: D0, LED: D1, Buzzer: D2, IR: D5, Ultrasonic: D6/D7, DHT: D4
+ * Button: D3, LED: D1, Buzzer: D5, IR: D6, Ultrasonic: D7/D8, DHT: D4
  * --------------
  */
 
@@ -23,22 +23,22 @@ void setup() {
   aria.begin();
   aria.connectWiFi(WIFI_SSID, WIFI_PASS);
   dht.begin();
-  pinMode(D0, INPUT_PULLUP); // Button
+  pinMode(D3, INPUT_PULLUP); // Button
   pinMode(D1, OUTPUT);       // LED
-  pinMode(D5, INPUT);        // IR
-  pinMode(D6, OUTPUT);       // Trig
-  pinMode(D7, INPUT);        // Echo
+  pinMode(D6, INPUT);        // IR
+  pinMode(D7, OUTPUT);       // Trig
+  pinMode(D8, INPUT);        // Echo
 }
 
 void loop() {
   aria.run();
 
   // STAGE 1: Manual Ignition
-  if (digitalRead(D0) == LOW) {
+  if (digitalRead(D3) == LOW) {
       aria.log("STAGE 1: IGNITION MANUAL OVERRIDE DETECTED.");
       
       // STAGE 2: Security Check (IR)
-      if (digitalRead(D5) == HIGH) { // Check if perimeter is clear
+      if (digitalRead(D6) == HIGH) { // Check if perimeter is clear
           aria.log("STAGE 2: PERIMETER SECURE.");
 
           // STAGE 3: Environment Check (DHT)
@@ -56,10 +56,10 @@ void loop() {
                   // SUCCESS: Pulse everything!
                   for(int i=0; i<10; i++) {
                       digitalWrite(D1, HIGH);
-                      tone(D2, 1000 + (i*100));
+                      tone(D5, 1000 + (i*100));
                       delay(100);
                       digitalWrite(D1, LOW);
-                      noTone(D2);
+                      noTone(D5);
                       delay(100);
                   }
                   

@@ -5,7 +5,7 @@
  * Objective: Use the physical ignition button to verify your presence.
  * 
  * --- WIRING ---
- * Button: D0 (Using internal Pull-up)
+ * Button: D3 (Using internal Pull-up)
  * LED Red: D1
  * --------------
  */
@@ -17,7 +17,7 @@ BeaconAria aria(TEAM_KEY, HOST_ID);
 
 void setup() {
   aria.begin();
-  pinMode(D0, INPUT_PULLUP); // The ignition switch
+  pinMode(D3, INPUT_PULLUP); // The ignition switch
   pinMode(D1, OUTPUT);       // Feedback LED
   
   aria.log("Identity verification required. Press the physical override switch.");
@@ -27,7 +27,7 @@ void loop() {
   aria.run();
 
   // MISSION LOGIC: Only sync if the button is held down
-  if (digitalRead(D0) == LOW) {
+  if (digitalRead(D3) == LOW) {
     digitalWrite(D1, HIGH);
     aria.log("IDENTITY VERIFIED: BEACON ENGINEER ONLINE.");
     

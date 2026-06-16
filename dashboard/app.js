@@ -11,8 +11,8 @@ console.log("📡 BEACON SYSTEM: CORE LOGIC INITIALIZED.");
 
 // --- Configuration & Constants ---
 // [ FACILITATOR ACTION REQUIRED ]: Paste your Supabase details here!
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL"; // e.g. https://xyzabc.supabase.co
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY"; // Get from: Supabase Dashboard > Settings > API
+const SUPABASE_URL = "https://ppreqzqzftogctijyzqx.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_a9GAAtqed7CJ5WxFLAFVPg_0JgXBVqh";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let channel = null;
@@ -21,65 +21,57 @@ const TEAM_NAMES_POOL = ["Vajra Vanguard", "Agni Archers", "Marut Warriors", "Ga
 const ARIA_MESSAGES = ["Thermal Core Stable", "Sector 7 Intruder Detected", "Pressure Valve Optimized", "Manual Override Engaged", "Atmosphere Stabilization at 85%", "Radar Calibration Pending", "Beacon Pulse Detected", "Power Grid Synchronized", "Security Breach in Sector 4", "Oxygen Recirculation Active", "Magnetic Field Verified", "Quantum Link established"];
 const PROGRESS_COLORS = [0xff3300, 0xff6600, 0xff9900, 0xffcc00, 0x33ff00, 0x00ffcc, 0x00ccff, 0xffffff];
 
-// --- Mission Logic ---
-const MISSIONS = [
-    { 
-        title: "The Spark", 
-        desc: "Initialize the emergency beacon's status lights.", 
-        lore: "The Great Dark has arrived. Sector 7's primary power is gone. We need to jumpstart the status LEDs to signal the rescue fleet. Without light, we are invisible.",
-        docs: "Use <code>digitalWrite(D1, HIGH)</code> and <code>delay(ms)</code>. Ensure your pins (D1, D2) match the wiring directive.<br><br><a href='https://github.com/SanketSalviNITK/IoT_Workshop/tree/main/missions/mission1_spark' target='_blank' class='source-link'>> VIEW MISSION SOURCE</a>",
-        challenge: (team) => `Alternating Blink: Red (D1) and Green (D2). Set the delay to exactly ${150 + (team.id * 30)}ms.`, 
-        validate: (code, team) => { const d = 150 + (team.id * 30); return code.includes("D1") && code.includes("D2") && code.includes(`delay(${d})`); } 
-    },
-    { 
-        title: "Manual Ignition", 
-        desc: "Build thermal pressure in the core using the physical ignition button.", 
-        lore: "The fusion core is cold. Manual compression is required. You must hold the ignition sequence until the core stabilizes at critical mass.",
-        docs: "Check <code>digitalRead(D0)</code>. Use a <code>while</code> loop or <code>millis()</code> to track the duration. Output 'IGNITION_COMPLETE' to Serial.<br><br><a href='https://github.com/SanketSalviNITK/IoT_Workshop/tree/main/missions/mission2_ignition' target='_blank' class='source-link'>> VIEW MISSION SOURCE</a>",
-        challenge: (team) => `Hold the Physical Button (D0) for exactly ${2 + team.id} seconds. Watch for 'IGNITION_COMPLETE'.`, 
-        validate: (code, team) => { const wait = (2 + team.id) * 1000; return code.includes("D0") && code.includes("IGNITION_COMPLETE") && code.includes(`${wait}`); } 
-    },
-    { 
-        title: "Sonic Shield", 
-        desc: "Calibrate the proximity sensors to detect approaching debris.", 
-        lore: "Asteroid fragments are closing in. Our sonar array is misaligned. Calibrate your proximity sensors to create a sonic perimeter.",
-        docs: "Use the Ultrasonic sensor (Trig/Echo). Distance = <code>(duration/2) / 29.1</code>. Target distance must be precise.<br><br><a href='https://github.com/SanketSalviNITK/IoT_Workshop/tree/main/missions/mission3_shield' target='_blank' class='source-link'>> VIEW MISSION SOURCE</a>",
-        challenge: (team) => `Distance Lock: Set your Ultrasonic sensor to trigger at exactly ${10 + (team.id * 2)}cm.`, 
-        validate: (code, team) => { const dist = 10 + (team.id * 2); return code.includes("trig") && code.includes("echo") && code.includes(`${dist}`); } 
-    },
-    { 
-        title: "Climate Control", 
-        desc: "Stabilize the atmosphere by monitoring temperature fluctuations.", 
-        lore: "Life support is failing. The oxygen scrubbers are overheating. Monitor the thermal fluctuations and engage the cooling fans.",
-        docs: "Use the DHT11 or Analog Temp sensor. Read values using <code>analogRead()</code> or the DHT library. Log data to the Serial Plotter.<br><br><a href='https://github.com/SanketSalviNITK/IoT_Workshop/tree/main/missions/mission4_climate' target='_blank' class='source-link'>> VIEW MISSION SOURCE</a>",
-        challenge: (team) => `Thermal Sync: Log temperature data. Trigger a warning if the value exceeds ${28 + team.id}°C.`, 
-        validate: (code, team) => { const temp = 28 + team.id; return code.includes("Serial.print") && code.includes(`${temp}`); } 
-    },
-    { 
-        title: "The Trace", 
-        desc: "Find the hidden frequency in the electromagnetic spectrum.", 
-        lore: "A faint signal is bouncing off the ionosphere. We need to trace its source using the light-sensitive array.",
-        docs: "Use an LDR (Light Dependent Resistor). Map the light intensity using <code>map(val, 0, 1023, 0, 100)</code>.<br><br><a href='https://github.com/SanketSalviNITK/IoT_Workshop/tree/main/missions/mission5_trace' target='_blank' class='source-link'>> VIEW MISSION SOURCE</a>",
-        challenge: (team) => `Signal Trace: Map your LDR intensity to a scale of 0-100. Trigger a pulse when intensity hits ${70 + team.id}.`, 
-        validate: (code, team) => { const ldr = 70 + team.id; return code.includes("map") && code.includes(`${ldr}`); } 
-    },
-    { 
-        title: "Uplink", 
-        desc: "Establish a secure connection to the command center.", 
-        lore: "The local systems are online, but we are still isolated. We need to bridge the gap between this island and the orbital command.",
-        docs: "Use the <code>BlynkSimpleEsp8266</code> library. Ensure your Auth Token and WiFi credentials are correct.<br><br><a href='https://github.com/SanketSalviNITK/IoT_Workshop/tree/main/missions/mission6_uplink' target='_blank' class='source-link'>> VIEW MISSION SOURCE</a>",
-        challenge: (team) => `Global Link: Successfully connect to the Blynk Cloud. Set your Virtual Pin (V1) to ${100 + team.id}.`, 
-        validate: (code, team) => { const v = 100 + team.id; return code.includes("Blynk.begin") && code.includes(`V1`) && code.includes(`${v}`); } 
-    },
-    { 
-        title: "The Beacon", 
-        desc: "Full system synchronization and rescue transmission.", 
-        lore: "This is it. The final sequence. All systems are green. Synchronize the pulse of the beacon with the heart of the team.",
-        docs: "Combine all previous logic. Final transmission must include the 'BEACON_ACTIVE' flag and the team's unique signature.<br><br><a href='https://github.com/SanketSalviNITK/IoT_Workshop/tree/main/missions/mission7_beacon' target='_blank' class='source-link'>> VIEW MISSION SOURCE</a>",
-        challenge: (team) => `Final Pulse: Synchronize a fading LED pulse with your Blynk dashboard. Flag: 'BEACON_ACTIVE_${team.id}'.`, 
-        validate: (code, team) => { return code.includes("Blynk.run") && code.includes(`BEACON_ACTIVE_${team.id}`); } 
+// --- Mission Logic (CANONICAL: loaded from ../missions.json) ---
+// The dashboard no longer hardcodes missions. The single source of truth is
+// Implementation/missions.json, which also governs the firmware examples,
+// wiring guides and docs. Edit missions there, never here.
+let MISSIONS = [];
+let CAMPAIGN = null;
+
+function buildMissionDocs(m) {
+    const kw = (m.concept.keywords || []).map(k => `<code>${k}</code>`).join(', ');
+    const repo = `https://github.com/SanketSalviNITK/Beacon_ARIA/tree/main/examples/${m.exampleSketch}`;
+    let html = `<strong>${m.concept.title}</strong><br>${m.concept.summary}<br><br>`;
+    html += `<strong>Key APIs / concepts:</strong> ${kw}<br><br>`;
+    html += `<strong>Subsystem restored:</strong> ${m.subsystem.name} &mdash; ${m.subsystem.lightsUp}<br><br>`;
+    html += `<strong>Success:</strong> ${m.narrative.successCriteria}`;
+    if (m.completion.telemetryKeys && m.completion.telemetryKeys.length) {
+        html += `<br><br><strong>Telemetry:</strong> <code>${m.completion.telemetryKeys.join('</code>, <code>')}</code>`;
     }
-];
+    html += `<br><br><a href='${repo}' target='_blank' class='source-link'>&gt; VIEW MISSION SOURCE</a>`;
+    return html;
+}
+
+try {
+    const res = await fetch(new URL('../missions.json', import.meta.url));
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const contract = await res.json();
+    CAMPAIGN = contract.campaign;
+    MISSIONS = contract.missions
+        .slice()
+        .sort((a, b) => a.order - b.order)
+        .map(m => ({
+            id: m.id,
+            title: m.codename,
+            desc: m.concept.summary,
+            lore: m.narrative.hook,
+            objective: m.narrative.objective,
+            ariaLine: m.narrative.ariaLine,
+            successCriteria: m.narrative.successCriteria,
+            subsystem: m.subsystem,
+            telemetryKeys: m.completion.telemetryKeys || [],
+            exampleSketch: m.exampleSketch,
+            concept: m.concept,
+            docs: buildMissionDocs(m),
+            // Per-team regex validation retired in favour of hardware-attested
+            // completion (BeaconAria [BEACON:SYNC:...] token / cloud write).
+            challenge: () => m.narrative.objective
+        }));
+    console.log(`BEACON: Loaded ${MISSIONS.length} canonical missions from missions.json`);
+} catch (err) {
+    console.error("FATAL: could not load missions.json", err);
+    alert("Mission contract (missions.json) failed to load.\nServe the dashboard over HTTP, and keep missions.json one level above /dashboard.");
+}
 
 // --- State ---
 let teams = [], scene, camera, renderer, labelRenderer, composer, controls;
@@ -203,8 +195,8 @@ document.getElementById('start-join-btn').onclick = () => {
 };
 
 const CERT_QUESTIONS = [
-    { q: "Which function is used to read an LDR sensor connected to Analog pin A0?", a: ["digitalRead()", "analogRead()", "Serial.print()"], c: 1 },
-    { q: "In Blynk.begin(auth, ssid, pass), what does 'ssid' represent?", a: ["Your Auth Token", "Your WiFi Network Name", "Your Team ID"], c: 1 },
+    { q: "Which function reads the echo pulse duration from the HC-SR04 ultrasonic sensor?", a: ["analogRead()", "pulseIn()", "Serial.print()"], c: 1 },
+    { q: "In aria.connectWiFi(ssid, pass), what does 'ssid' represent?", a: ["Your Auth Token", "Your WiFi Network Name", "Your Team ID"], c: 1 },
     { q: "To make an LED blink every 0.5 seconds, delay() should be?", a: ["50", "500", "5000"], c: 1 },
     { q: "Which protocol did we use for real-time dashboard updates?", a: ["HTTP Request", "Supabase Broadcast", "USB Serial"], c: 1 },
     { q: "What is the standard baud rate for ESP8266 Serial communication?", a: ["9600", "115200", "1200"], c: 1 }
@@ -256,7 +248,10 @@ function finishExam() {
 
 function showCertificate() {
     document.getElementById('final-cert-name').innerText = studentName || (myTeamId !== null ? teams[myTeamId].name : "Unknown Engineer");
-    window.print();
+    document.getElementById('certificate-modal').classList.remove('hidden');
+    setTimeout(() => {
+        window.print();
+    }, 300);
 }
 
 function initSupabaseSync(code, initialTeams) {
@@ -444,16 +439,18 @@ function setupInteractions() {
 
     document.getElementById('close-modal').onclick = () => document.getElementById('briefing-modal').classList.add('hidden');
     document.getElementById('verify-btn').onclick = () => {
-        const code = document.getElementById('code-input').value;
         const msg = document.getElementById('validation-msg');
-        if (MISSIONS[currentTeam.progress].validate(code, currentTeam)) {
+        // Progress is hardware-attested: a node advances when the student's board
+        // reports the mission via the BeaconAria [BEACON:SYNC:...] token or cloud write.
+        // Instructors (host/admin) may advance a node manually when no hardware is present.
+        if (isHost || isAdmin) {
             msg.className = 'success-msg';
-            msg.innerText = "INTEGRITY VERIFIED. SYNCING...";
+            msg.innerText = "INSTRUCTOR OVERRIDE: MISSION MARKED COMPLETE. SYNCING...";
             updateProgress(currentTeam, currentTeam.progress + 1);
             setTimeout(() => document.getElementById('briefing-modal').classList.add('hidden'), 1500);
         } else {
-            msg.className = 'error-msg';
-            msg.innerText = "VALIDATION FAILED: LOGIC MISMATCH.";
+            msg.className = 'success-msg';
+            msg.innerText = "Completion syncs automatically when your hardware reports this mission. Keep your board connected.";
         }
     };
 
@@ -482,6 +479,7 @@ function setupInteractions() {
     };
 
     document.getElementById('close-exam').onclick = () => document.getElementById('exam-modal').classList.add('hidden');
+    document.getElementById('close-cert').onclick = () => document.getElementById('certificate-modal').classList.add('hidden');
     document.getElementById('download-cert-btn').onclick = () => {
         window.print();
     };
@@ -670,8 +668,15 @@ function openBriefing(t) {
     document.getElementById('mission-tech').innerHTML = m.docs;
     
     document.getElementById('validation-msg').innerText = "";
+    document.getElementById('validation-msg').className = "";
     document.getElementById('code-input').value = "";
-    
+
+    // Completion is hardware-attested via the BeaconAria sync token / cloud write.
+    // The pasted-code box is retired; the verify button is now an instructor-only
+    // manual override for running the dashboard without physical hardware.
+    document.getElementById('code-input').style.display = 'none';
+    document.getElementById('verify-btn').innerText = (isHost || isAdmin) ? '✓ MARK COMPLETE (OVERRIDE)' : 'CHECK SYNC STATUS';
+
     // Reset tabs
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
@@ -761,15 +766,21 @@ function renderTeamList() {
     };
 
 
-    // Certification Button for Local Team
-    if (myTeamId !== null && teams[myTeamId] && teams[myTeamId].progress === 7) {
-        const certBtn = document.createElement('button');
-        certBtn.id = 'start-exam-btn';
-        certBtn.className = 'big-btn';
-        certBtn.style.marginTop = '20px';
-        certBtn.innerText = '🎓 START CERTIFICATION EXAM';
-        certBtn.onclick = startExam;
-        l.appendChild(certBtn);
+    // Certification Button for Local Team (Fixed Action Bar)
+    const actionsEl = document.getElementById('mission-actions');
+    if (actionsEl) {
+        actionsEl.innerHTML = '';
+        if (myTeamId !== null && teams[myTeamId] && teams[myTeamId].progress === 7) {
+            actionsEl.classList.remove('hidden');
+            const certBtn = document.createElement('button');
+            certBtn.id = 'start-exam-btn';
+            certBtn.className = 'big-btn pulse-glowing';
+            certBtn.innerText = '🎓 START CERTIFICATION EXAM';
+            certBtn.onclick = startExam;
+            actionsEl.appendChild(certBtn);
+        } else {
+            actionsEl.classList.add('hidden');
+        }
     }
 
     // Admin Override: Clicking segments manually updates progress
@@ -874,7 +885,15 @@ function triggerVictorySequence() {
     // Bind certificate function to window for the button in index.html
     window.downloadCertificate = showCertificate;
 
-    setTimeout(() => { document.getElementById('victory-overlay').classList.remove('hidden'); }, 6000);
+    setTimeout(() => { 
+        // Hide all active dashboard panels to prevent any layout overlap
+        const panelIds = ['mission-panel', 'aria-log', 'global-status', 'roadmap-btn', 'live-intel-panel'];
+        panelIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        });
+        document.getElementById('victory-overlay').classList.remove('hidden'); 
+    }, 6000);
 }
 
 function startAriaLog() {
@@ -892,4 +911,3 @@ window.onresize = () => {
     renderer.setSize(window.innerWidth, window.innerHeight); composer.setSize(window.innerWidth, window.innerHeight);
     labelRenderer.setSize(window.innerWidth, window.innerHeight);
 };
-

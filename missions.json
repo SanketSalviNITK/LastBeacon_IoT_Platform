@@ -1,0 +1,271 @@
+{
+  "schemaVersion": "1.0.0",
+  "_comment": "CANONICAL SINGLE SOURCE OF TRUTH for The Last Beacon workshop. The dashboard, firmware examples, wiring guides, campaign dossier and presentation MUST all conform to this file. Anchored to the published BeaconAria Arduino library mission order. JSON has no comments, so explanatory notes use '_note' fields.",
+
+  "campaign": {
+    "title": "The Last Beacon",
+    "subtitle": "A Gamified IoT Masterclass",
+    "setting": {
+      "year": 2084,
+      "location": "Sector 7, Island of Dharani",
+      "premise": "The global power grid has collapsed. A team of Beacon Engineers must restore an abandoned relay station, subsystem by subsystem, and transmit the Last Beacon to trigger a global rescue."
+    },
+    "ai": {
+      "name": "A.R.I.A.",
+      "fullName": "Automated Relay Interface Assistant",
+      "arc": "Starts corrupted and glitching; her voice grows clearer and more stable as each subsystem is restored, fully coherent at the final beacon."
+    },
+    "author": {
+      "name": "Dr. Sanket Salvi",
+      "affiliation": "Assistant Professor, Dr. Vishwanath Karad MIT World Peace University, Pune"
+    }
+  },
+
+  "designPrinciple": {
+    "name": "Subsystem dependency chain",
+    "_note": "The single rule that aligns all missions and removes ordering confusion: each subsystem can only come online after the previous one. No power -> no access. No access -> no defense. No defense -> unsafe to dock the drone. No life support -> no uplink. No uplink -> no beacon. This makes the linear order self-evident and lets 'progress' literally mean 'how much of the station is alive'."
+  },
+
+  "progressModel": {
+    "type": "linear-dependency-chain",
+    "totalMissions": 7,
+    "range": "0..7",
+    "rule": "Mission N+1 unlocks only after Mission N is complete.",
+    "globalProgressFormula": "floor( sum(team.progress) / (teamCount * 7) * 100 )",
+    "completionSignal": {
+      "_note": "Progress is HARDWARE-ATTESTED: the device itself reports completion. This replaces the old fragile 'paste your loop() code and regex-match it' validation. Same code path for all 7 missions.",
+      "serialToken": "[BEACON:SYNC:<HOST_ID>:<TEAM_KEY>:<MISSION_NUMBER>:<STATUS>]",
+      "serialTokenExample": "[BEACON:SYNC:5821:VAJRA_VANGUARD:3:COMPLETED]",
+      "cloudWrite": "POST <SUPABASE_URL>/rest/v1/teams  body: {team_key, session_id, progress: <MISSION_NUMBER>}",
+      "emittedBy": "BeaconAria::syncMission(missionNum) in the published library"
+    }
+  },
+
+  "hardware": {
+    "board": "NodeMCU ESP8266 (ESP-12E). ESP32 supported by the BeaconAria library.",
+    "pinMap": {
+      "_note": "CANONICAL BOOT-SAFE pin map. This intentionally differs from both legacy wiring guides to fix two real defects: (1) the button must NOT sit on D0/GPIO16, which cannot do INPUT_PULLUP on the ESP8266; (2) the buzzer must NOT sit on D3/GPIO0, a boot-strapping pin a buzzer can pull low and block boot. Adopting this map requires updating the firmware EXAMPLES and wiring guides (the library core API is unaffected, since sensor pins live in user sketches, not in the .cpp).",
+      "led_red":        { "label": "Red LED",            "pin": "D1", "gpio": 5,  "direction": "output", "bootSafe": true },
+      "led_green":      { "label": "Green LED",          "pin": "D2", "gpio": 4,  "direction": "output", "bootSafe": true },
+      "button":         { "label": "Push Button",        "pin": "D3", "gpio": 0,  "direction": "input_pullup", "bootSafe": true, "_note": "D3/GPIO0 is the recommended button pin on ESP8266: it idles HIGH via an onboard pull-up and supports INPUT_PULLUP. Wire button between D3 and GND." },
+      "dht":            { "label": "DHT22 (or DHT11)",   "pin": "D4", "gpio": 2,  "direction": "input", "bootSafe": true, "_note": "D4/GPIO2 idles HIGH with pull-up, which the DHT data line needs anyway. Power at 3.3V." },
+      "buzzer":         { "label": "Active/Passive Buzzer", "pin": "D5", "gpio": 14, "direction": "output", "pwmCapable": true, "bootSafe": true, "_note": "PWM-capable, needed for tone()." },
+      "ir_sensor":      { "label": "IR Obstacle Sensor", "pin": "D6", "gpio": 12, "direction": "input", "bootSafe": true, "activeLow": true, "_note": "Output idles HIGH (clear) and reads LOW when an object is detected." },
+      "ultrasonic_trig":{ "label": "HC-SR04 Trig",       "pin": "D7", "gpio": 13, "direction": "output", "bootSafe": true },
+      "ultrasonic_echo":{ "label": "HC-SR04 Echo",       "pin": "D8", "gpio": 15, "direction": "input", "bootSafe": true, "_note": "GPIO15 must be LOW at boot; Echo idles LOW and only pulses, so it is safe. Use a voltage divider on Echo if the sensor is powered at 5V, as it outputs 5V into a 3.3V pin." },
+      "analog_in":      { "label": "Analog In (bonus)",  "pin": "A0", "gpio": null, "direction": "analog_input", "bootSafe": true, "_note": "Free for the optional Industrial Bridge bonus." }
+    },
+    "powerNotes": [
+      "All sensor VCC -> 3V3, all GND common to NodeMCU GND.",
+      "LEDs via 220 ohm series resistor.",
+      "Do not power components from Vin while running on USB."
+    ]
+  },
+
+  "progressColors": {
+    "_note": "Color the team's 3D node becomes AFTER completing each mission. progress 0 = not started. Mirrors the dashboard PROGRESS_COLORS array so the UI and this contract agree.",
+    "0": "#ff3300",
+    "1": "#ff6600",
+    "2": "#ff9900",
+    "3": "#ffcc00",
+    "4": "#33ff00",
+    "5": "#00ffcc",
+    "6": "#00ccff",
+    "7": "#ffffff"
+  },
+
+  "missions": [
+    {
+      "id": 1,
+      "order": 1,
+      "codename": "The Spark",
+      "slug": "spark",
+      "dependsOn": null,
+      "exampleSketch": "Mission1_Spark",
+      "concept": {
+        "title": "Power Core Awakening",
+        "summary": "Drive a GPIO pin high and low to blink the station's status lights.",
+        "keywords": ["GPIO", "pinMode", "digitalWrite", "delay"]
+      },
+      "hardware": { "components": ["led_red", "led_green"] },
+      "narrative": {
+        "hook": "Nothing on the station works without power. Jump-start the emergency core so the rescue fleet can see we are still alive.",
+        "objective": "Blink the Red and Green status LEDs in a steady, alternating rhythm.",
+        "ariaLine": "...p-pulse... detected. I'm... I'm waking up.",
+        "successCriteria": "Continuous alternating blink; the node reports Mission 1 complete."
+      },
+      "subsystem": { "name": "Power Core", "lightsUp": "Station base begins to glow", "colorOnComplete": "#ff6600" },
+      "completion": { "missionNumber": 1, "telemetryKeys": [] }
+    },
+    {
+      "id": 2,
+      "order": 2,
+      "codename": "Ignition",
+      "slug": "ignition",
+      "dependsOn": 1,
+      "exampleSketch": "Mission2_Ignition",
+      "concept": {
+        "title": "Engineer Authentication",
+        "summary": "Read a physical button with an internal pull-up to prove a human is present before the core will prime.",
+        "keywords": ["digitalRead", "INPUT_PULLUP", "debounce", "millis"]
+      },
+      "hardware": { "components": ["button", "led_red", "led_green"] },
+      "narrative": {
+        "hook": "Power is back, but the station locks out unknown operators. Hold the manual ignition override and prove you are flesh and blood.",
+        "objective": "Use the push button to prime the core; confirm a sustained press before stabilizing.",
+        "ariaLine": "Identity... confirmed. Welcome aboard, Engineer.",
+        "successCriteria": "LED responds only to a genuine button hold; the node reports Mission 2 complete."
+      },
+      "subsystem": { "name": "Airlock / Access Control", "lightsUp": "The station gate opens", "colorOnComplete": "#ff9900" },
+      "completion": { "missionNumber": 2, "telemetryKeys": [] }
+    },
+    {
+      "id": 3,
+      "order": 3,
+      "codename": "The Siren",
+      "slug": "siren",
+      "dependsOn": 2,
+      "exampleSketch": "Mission3_Siren",
+      "concept": {
+        "title": "Defense Grid",
+        "summary": "Generate variable tones on a buzzer using PWM to raise an audible alarm.",
+        "keywords": ["PWM", "tone", "noTone", "frequency"]
+      },
+      "hardware": { "components": ["buzzer", "led_red"] },
+      "narrative": {
+        "hook": "The station is powered and accessible, but exposed. Raise the defense grid so intruders know we can fight back.",
+        "objective": "Drive the buzzer to produce a clear, repeating siren pattern.",
+        "ariaLine": "Defenses online. I can hear them in the dark now.",
+        "successCriteria": "A clear, repeating two-tone siren; the node reports Mission 3 complete."
+      },
+      "subsystem": { "name": "Defense Grid", "lightsUp": "Warning ring around the tower ignites", "colorOnComplete": "#ffcc00" },
+      "completion": { "missionNumber": 3, "telemetryKeys": [] }
+    },
+    {
+      "id": 4,
+      "order": 4,
+      "codename": "The Trace",
+      "slug": "trace",
+      "dependsOn": 3,
+      "exampleSketch": "Mission4_Trace",
+      "concept": {
+        "title": "Perimeter Tracking",
+        "summary": "Read a digital IR obstacle sensor (active-low) and react to detected motion with boolean logic.",
+        "keywords": ["digitalRead", "boolean logic", "active-low", "event detection"]
+      },
+      "hardware": { "components": ["ir_sensor", "buzzer"] },
+      "narrative": {
+        "hook": "The alarm can sound, but we are blind. Something moves in the dark corridor of Sector 7. Restore the perimeter sensors and trace it.",
+        "objective": "Detect motion with the IR sensor and trigger an alert when the perimeter is breached.",
+        "ariaLine": "I see them now. The intruders. Sector 7 is mine again.",
+        "successCriteria": "Alert fires the instant the IR sensor detects an object; the node reports Mission 4 complete."
+      },
+      "subsystem": { "name": "Perimeter Sensors", "lightsUp": "Corridor sensor grid flickers on", "colorOnComplete": "#33ff00" },
+      "completion": { "missionNumber": 4, "telemetryKeys": [] }
+    },
+    {
+      "id": 5,
+      "order": 5,
+      "codename": "The Radar",
+      "slug": "radar",
+      "dependsOn": 4,
+      "exampleSketch": "Mission5_Radar",
+      "concept": {
+        "title": "Drone Docking",
+        "summary": "Measure distance with an ultrasonic sensor using echo pulse timing and the speed of sound.",
+        "keywords": ["pulseIn", "speed of sound", "distance = duration * 0.034 / 2", "timing"]
+      },
+      "hardware": { "components": ["ultrasonic_trig", "ultrasonic_echo"] },
+      "narrative": {
+        "hook": "The perimeter is secure, so it is finally safe to bring the rescue drone in. But the landing lights are dead. Measure the approach and guide it home.",
+        "objective": "Compute and stream the drone's distance in centimeters; signal a safe dock under the threshold.",
+        "ariaLine": "Drone on approach. Steady... bring it home.",
+        "successCriteria": "Accurate distance readings stream to the dashboard; the node reports Mission 5 complete."
+      },
+      "subsystem": { "name": "Landing Array", "lightsUp": "Drone landing pad lights up", "colorOnComplete": "#00ffcc" },
+      "completion": { "missionNumber": 5, "telemetryKeys": ["DIST"] }
+    },
+    {
+      "id": 6,
+      "order": 6,
+      "codename": "Eden",
+      "slug": "eden",
+      "dependsOn": 5,
+      "exampleSketch": "Mission6_Eden",
+      "concept": {
+        "title": "Life Support and Cloud Uplink",
+        "summary": "Read temperature and humidity over the DHT 1-Wire protocol and stream the telemetry to the cloud over WiFi.",
+        "keywords": ["DHT", "1-Wire", "float", "isnan", "WiFi", "cloud telemetry", "Supabase"]
+      },
+      "hardware": { "components": ["dht", "led_red"] },
+      "narrative": {
+        "hook": "The crew can come home only if they can breathe. Restore life support and, for the first time, push the station's vitals up to the cloud.",
+        "objective": "Monitor temperature and humidity and stream both as live telemetry to the dashboard.",
+        "ariaLine": "I can breathe again. And... I can reach the stars.",
+        "successCriteria": "Stable temp/humidity telemetry appears in the Live Intel feed; the node reports Mission 6 complete."
+      },
+      "subsystem": { "name": "Life Support and Uplink Dish", "lightsUp": "Atmosphere stabilizes; the uplink dish powers on", "colorOnComplete": "#00ccff" },
+      "completion": { "missionNumber": 6, "telemetryKeys": ["TEMP", "HUM"] }
+    },
+    {
+      "id": 7,
+      "order": 7,
+      "codename": "The Beacon",
+      "slug": "beacon",
+      "dependsOn": 6,
+      "exampleSketch": "Mission7_Beacon",
+      "concept": {
+        "title": "Final Integration and Double-Key Handshake",
+        "summary": "Combine all subsystems and require both a local hardware key and a remote instructor authorization to fire the beacon.",
+        "keywords": ["integration", "double-key handshake", "remote authorization", "state machine"]
+      },
+      "hardware": { "components": ["button", "led_red", "led_green", "buzzer", "ir_sensor", "ultrasonic_trig", "ultrasonic_echo", "dht"] },
+      "narrative": {
+        "hook": "Every subsystem is green. The final transmission needs two keys at once: the engineer's hand on the local button and the commander's authorization from mission control.",
+        "objective": "Verify all systems, then fire the beacon only when the local button AND the instructor's remote authorization are both active.",
+        "ariaLine": "All systems synchronized. Transmitting the Last Beacon. We're going home.",
+        "successCriteria": "Double-key handshake completes; LEDs and buzzer play the victory sequence; the node reports Mission 7 complete."
+      },
+      "subsystem": { "name": "The Last Beacon", "lightsUp": "The beacon fires a victory beam into the sky", "colorOnComplete": "#ffffff" },
+      "completion": {
+        "missionNumber": 7,
+        "telemetryKeys": [],
+        "_note": "Authorization model: the dashboard's AUTHORIZE action and the device's isMissionAuthorized(7) check must share a real authorization record. Replace the legacy 'progress == 77' magic-number sentinel with a dedicated authorization flag during the backend hardening phase."
+      }
+    }
+  ],
+
+  "bonusMissions": [
+    {
+      "id": "bonus-industrial",
+      "codename": "The Industrial Bridge",
+      "slug": "industrial",
+      "exampleSketch": "Mission8_Industrial",
+      "onProgressBar": false,
+      "_note": "Optional advanced side-quest. Deliberately NOT part of the 0..7 progress bar so core tracking stays unambiguous. Rename the library's legacy 'Mission9_Industrial' to 'Mission8_Industrial' in the next library version to remove the confusing 7 -> 9 gap.",
+      "concept": {
+        "title": "Multi-platform Industrial IoT",
+        "summary": "Publish the same sensor stream to a third-party industrial cloud (ThingSpeak) alongside the Last Beacon ecosystem.",
+        "keywords": ["ThingSpeak", "HTTP POST", "analogRead", "interoperability"]
+      },
+      "hardware": { "components": ["analog_in"] },
+      "narrative": {
+        "hook": "The station is saved. Now broadcast its heartbeat to the wider industrial grid so no one is ever stranded again.",
+        "objective": "Stream an analog reading to ThingSpeak while still syncing to the Last Beacon dashboard.",
+        "ariaLine": "Signal relayed to the outer grid. The whole world can hear us now.",
+        "successCriteria": "Data reaches ThingSpeak and the Last Beacon dashboard; logged as a bonus, not on the 0..7 bar."
+      },
+      "completion": { "telemetryKeys": ["SENSE"] }
+    }
+  ],
+
+  "conformanceTargets": {
+    "_note": "Files that must be reconciled against this contract. Status reflects work as of this contract's creation.",
+    "library_core": { "path": "Beacon_ARIA-main/src/", "status": "canonical-anchor", "action": "No change to mission order. Fix version banner (v2.0 vs 1.0.0) and adopt boot-safe pin map in examples." },
+    "library_examples": { "path": "Beacon_ARIA-main/examples/", "status": "mostly-aligned", "action": "Rename Mission9_Industrial -> Mission8_Industrial; update pins (buzzer, button, IR) to the canonical boot-safe map." },
+    "dashboard": { "path": "Implementation/dashboard/app.js", "status": "out-of-sync", "action": "Replace hardcoded MISSIONS[] array by loading this file; swap legacy M4/M5, delete the non-existent LDR mission; switch progress to the uniform sync token." },
+    "campaign_dossier": { "path": "Implementation/THE_LAST_BEACON_CAMPAIGN.md", "status": "out-of-sync", "action": "Relabel missions 3-6 to Siren / Trace / Radar / Eden." },
+    "presentation": { "path": "Implementation/presentation/Presentation.tex", "status": "out-of-sync", "action": "Relabel missions 3-6 to match." },
+    "wiring_guides": { "paths": ["Implementation/hardware/WIRING_GUIDE.md", "Beacon_ARIA-main/WIRING_GUIDE.md"], "status": "conflicting", "action": "Merge into one canonical guide using hardware.pinMap above." }
+  }
+}

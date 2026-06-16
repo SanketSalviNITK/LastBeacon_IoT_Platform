@@ -611,44 +611,159 @@ button:hover {
 }
 
 .cert-frame {
-    background: #000 url('mission_intro_backdrop_1778580039864.png') no-repeat center center;
-    background-size: cover;
-    border: 15px double var(--cyan);
-    padding: 80px;
-    width: 1000px;
-    height: 700px;
+    background: radial-gradient(circle at center, #0e1726 0%, #05080f 100%);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    padding: 45px 40px;
+    width: 850px;
+    height: 580px;
     position: relative;
     text-align: center;
-    color: var(--cyan);
-    font-family: 'Orbitron', sans-serif;
-    box-shadow: 0 0 100px rgba(0,255,204,0.3);
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.9), 0 0 40px rgba(212, 175, 55, 0.05);
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.cert-frame > * { position: relative; z-index: 2; }
+
+/* Ornamental Corners inside Modal Frame */
+.cert-frame .corner {
+    position: absolute;
+    width: 35px;
+    height: 35px;
+    border: 2px solid var(--gold);
+    pointer-events: none;
+    z-index: 3;
+}
+.cert-frame .corner-tl { top: 15px; left: 15px; border-right: none; border-bottom: none; }
+.cert-frame .corner-tr { top: 15px; right: 15px; border-left: none; border-bottom: none; }
+.cert-frame .corner-bl { bottom: 15px; left: 15px; border-right: none; border-top: none; }
+.cert-frame .corner-br { bottom: 15px; right: 15px; border-left: none; border-top: none; }
+
+.cert-frame .inner-frame {
+    position: absolute;
+    top: 25px; bottom: 25px; left: 25px; right: 25px;
+    border: 1px solid rgba(212, 175, 55, 0.12);
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* Watermark Seal inside Modal Frame */
+.cert-frame .seal-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.05;
+    pointer-events: none;
+    z-index: 1;
+}
+.cert-frame .seal-svg {
+    width: 250px;
+    height: 250px;
+    fill: none;
+    stroke: var(--gold);
+}
+
+.cert-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 12px;
+    color: var(--gold);
+    margin: 0;
+    text-indent: 12px;
+}
+.cert-award {
+    font-family: 'Cinzel', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: #ffffff;
+    margin: 8px 0 0 0;
+    text-shadow: 0 2px 12px rgba(255,255,255,0.1);
+}
+.cert-frame .badge-divider {
+    width: 100px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 15px auto 5px auto;
+}
+.cert-to {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: #8c9cb0;
+    margin: 10px 0;
+}
+.cert-name {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    border-bottom: 1px dashed rgba(212, 175, 55, 0.4);
+    width: 80%;
+    margin: 0 auto 18px auto;
+    padding: 5px;
+    display: block;
+}
+.cert-desc {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: #a3b1c6;
+    margin: 10px auto;
+    max-width: 680px;
+    letter-spacing: 0.5px;
+}
+.cert-footer {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 20px;
+    margin-top: 15px;
+}
+
+.cert-footer .signature-block {
+    text-align: center;
+}
+.cert-footer .signature {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gold-bright);
+    height: 40px;
+    display: flex;
+    align-items: center;
     justify-content: center;
 }
-
-.cert-frame::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.85);
-    z-index: 0;
+.cert-footer .sign-line {
+    border-top: 1px solid rgba(212, 175, 55, 0.25);
+    width: 190px;
+    margin-top: 5px;
+    padding-top: 5px;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    color: #8c9cb0;
+    text-transform: uppercase;
+    font-weight: 600;
 }
-
-.cert-frame > * { position: relative; z-index: 1; }
-
-.cert-title { font-size: 1.2rem; color: var(--blue); letter-spacing: 15px; margin-bottom: 50px; text-transform: uppercase; }
-.cert-award { font-size: 4rem; margin-bottom: 20px; font-weight: 900; background: linear-gradient(to bottom, #fff, var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.cert-to { font-family: 'Rajdhani'; font-size: 1.5rem; margin-bottom: 10px; opacity: 0.8; }
-.cert-name { font-size: 4.5rem; color: #fff; margin-bottom: 40px; border-bottom: 2px solid var(--cyan); display: inline-block; padding: 0 40px; }
-.cert-desc { font-family: 'Rajdhani'; font-size: 1.4rem; line-height: 1.6; max-width: 700px; margin: 0 auto; color: #ccc; }
-.cert-footer { display: flex; justify-content: space-between; margin-top: 80px; font-size: 0.9rem; border-top: 1px solid var(--border); padding-top: 30px; }
+.cert-footer .sign-title {
+    font-size: 0.6rem;
+    color: #58677c;
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
 
 @media print {
     body * { visibility: hidden; }
     #certificate-modal, #certificate-modal * { visibility: visible; }
-    #certificate-modal { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #000; }
-    .cert-frame { border: 10px solid #000; width: 100%; height: 100%; box-shadow: none; }
+    #certificate-modal { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #030509; }
+    .cert-frame { border: 1px solid rgba(212, 175, 55, 0.35); width: 850px; height: 580px; box-shadow: none; margin: 50px auto; }
     #download-cert-btn, .mini-btn, button { display: none !important; }
 }
 
@@ -727,3 +842,50 @@ button:hover {
 .mini-btn.danger:hover { background: #ff3300; color: #000; }
 
 #global-status { cursor: pointer; } /* Make it clickable to toggle intel */
+
+/* --- Cyberpunk Dynamic Actions Bar --- */
+#mission-actions {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px dashed var(--border);
+    transition: all 0.5s ease-in-out;
+}
+
+/* Stunning Glowing Gradient Button for Certification */
+.pulse-glowing {
+    background: linear-gradient(135deg, var(--cyan), var(--blue)) !important;
+    color: #050505 !important;
+    font-weight: 800 !important;
+    letter-spacing: 2px !important;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.4);
+    box-shadow: 0 0 15px var(--cyan);
+    border: 2px solid #ffffff !important;
+    animation: cyberPulse 2s infinite alternate;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.pulse-glowing:hover {
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: 0 0 25px var(--cyan), 0 0 15px var(--blue);
+    background: linear-gradient(135deg, #ffffff, var(--cyan)) !important;
+    color: #000000 !important;
+}
+
+@keyframes cyberPulse {
+    0% {
+        box-shadow: 0 0 8px var(--cyan), 0 0 4px var(--blue);
+    }
+    100% {
+        box-shadow: 0 0 20px var(--cyan), 0 0 12px var(--blue);
+    }
+}
+
+/* Ensure perfect overlay isolation */
+#mission-panel {
+    z-index: 200 !important; /* Slightly elevated dashboard element */
+}
+
+#victory-overlay {
+    z-index: 99999 !important; /* Absolute top-most fullscreen layer in the universe */
+}
+
