@@ -10,8 +10,9 @@
  * --------------
  */
 
-const char* HOST_ID = "0000"; 
-const char* TEAM_KEY = "ALPHA_NODE";
+// ---- FILL THESE IN (both are shown on your Team Console) ----
+const char* HOST_ID  = "0000";           // 4-digit code on the projector
+const char* TEAM_KEY = "YOUR_TEAM_KEY";  // e.g. VAJRA_VANGUARD
 
 BeaconAria aria(TEAM_KEY, HOST_ID);
 

@@ -71,8 +71,8 @@ BeaconAria aria("TEAM_ALPHA", "5821");
 ### Begin & Connect
 ```cpp
 void setup() {
-  aria.begin();                        // Init serial + print boot banner
-  aria.connectWiFi("MySSID", "MyPass"); // Connect to WiFi
+  aria.begin();                         // Init serial + print boot banner
+  aria.connectWiFi("MySSID", "MyPass"); // Returns false after a 20 s timeout instead of hanging
 }
 ```
 
@@ -80,21 +80,22 @@ void setup() {
 ```cpp
 aria.syncMission(3); // Notify dashboard: Mission 3 complete
 ```
-- Updates the team's island color in the 3D dashboard
-- Logs to Supabase `sync_logs` table
-- Falls back to USB serial token if WiFi unavailable
+- Always prints a USB serial token (`[BEACON:SYNC:HOST:TEAM:MISSION:STATUS]`) that the dashboard reads over Web Serial
+- When WiFi and the cloud are configured, also writes to Supabase **once per mission** (retrying only if the write failed) and logs to `sync_logs`
+- Updates the team's node colour in the 3D dashboard
 
 ### Stream Telemetry
 ```cpp
-aria.sendTelemetry("TEMP", 24.5);     // Send temperature reading
-aria.sendTelemetry("HUM", 68.0);      // Send humidity reading
-aria.sendTelemetry("DIST", 8.3);      // Send distance in cm
+aria.sendTelemetry("TEMP", 24.5, 6);  // key, value, (optional) mission number
+aria.sendTelemetry("HUM", 68.0, 6);
+aria.sendTelemetry("DIST", 8.3, 5);   // distance in cm
 ```
+Telemetry is printed as a serial token (`[BEACON:TELEM:...]`) and, when online, sent to the cloud.
 
 ### Final Mission Authorization Check
 ```cpp
 if (aria.isMissionAuthorized(7)) {
-  // Instructor clicked AUTHORIZE on dashboard
+  // Instructor clicked AUTHORIZE on the dashboard (sets teams.authorized = true)
   // Launch the final beacon sequence!
 }
 ```

@@ -5,6 +5,8 @@
 
 This guide enables any instructor to fully replicate the workshop environment described in the paper.
 
+> **Just want to look around?** Serve the dashboard (Step 2) and click **Try demo mode** on its start screen. Demo mode simulates a classroom of teams, so no hardware or Supabase project is needed.
+
 ---
 
 ## System Requirements
@@ -12,10 +14,10 @@ This guide enables any instructor to fully replicate the workshop environment de
 | Component | Requirement |
 |---|---|
 | OS | Windows / macOS / Linux |
-| Browser | Chrome or Edge (required for Web Serial API) |
-| Arduino IDE | Version 2.x |
-| Node.js | Not required (dashboard is vanilla HTML/JS) |
-| Internet | Required for Supabase cloud features |
+| Browser | Chrome or Edge (required for Web Serial / USB sync) |
+| Arduino IDE | Version 2.x, with the ESP8266 board package |
+| Python 3 *or* any static web server | To serve the dashboard (browsers block it when opened as a file) |
+| Internet | Required for Supabase cloud features (Missions 6–7) |
 
 ---
 
@@ -33,120 +35,133 @@ This guide enables any instructor to fully replicate the workshop environment de
 | Active Buzzer Module | 1 | ₹30 |
 | 220Ω Resistors (pack) | 5 | ₹10 |
 | Jumper Wires (pack) | 20 | ₹50 |
-| Micro-USB Cable | 1 | ₹80 |
+| Micro-USB Cable (data, not charge-only) | 1 | ₹80 |
 | **Total per kit** | | **~₹775 (~USD 9.30)** |
 
 ---
 
 ## Step 1: Supabase Database Setup
 
-1. Create a free account at [supabase.com](https://supabase.com)
-2. Click **New Project** — note your `Project URL` and `anon public` key from **Settings → API**
-3. Go to **SQL Editor** and run:
+1. Create a free account at [supabase.com](https://supabase.com). Use a **dedicated project** for workshops.
+2. Click **New Project**. Note your **Project URL** and **anon / publishable key** from **Settings → API**.
+3. Open **SQL Editor**, paste the contents of [`supabase/schema.sql`](../supabase/schema.sql) and click **Run**.
 
-```sql
--- Sessions table
-CREATE TABLE sessions (
-  host_id TEXT PRIMARY KEY,
-  status TEXT DEFAULT 'active',
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
+The script is safe to re-run. On a project set up with an older version of this guide it upgrades the tables in place: it adds `teams.display_name` and `teams.authorized`, and keeps existing data.
 
--- Teams progress table
-CREATE TABLE teams (
-  team_key TEXT,
-  session_id TEXT,
-  progress INT DEFAULT 0,
-  PRIMARY KEY (team_key, session_id)
-);
-
--- Telemetry & sync log table
-CREATE TABLE sync_logs (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  team_key TEXT,
-  session_id TEXT,
-  mission_id INT,
-  data_payload JSONB,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- Enable real-time
-ALTER PUBLICATION supabase_realtime ADD TABLE teams, sync_logs;
-```
+> **Security note:** in this version every dashboard and board uses the public anon key, so anyone who has it can edit session data. Don't store personal data beyond first names. Row Level Security is planned (see [ROADMAP.md](ROADMAP.md), Phase 1).
 
 ---
 
-## Step 2: Configure the Dashboard
+## Step 2: Serve the Dashboard
 
-1. Open `dashboard/app.js`
-2. Replace lines 14–15:
-```javascript
-const SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co";
-const SUPABASE_ANON_KEY = "YOUR-ANON-KEY";
+From the repository root:
+
+```bash
+python3 -m http.server 8000
 ```
-3. Open `dashboard/index.html` in **Chrome or Edge**
+
+Then open **http://localhost:8000/dashboard/** in Chrome or Edge. (Opening `dashboard/index.html` by double-clicking does not work: browsers block the dashboard from loading `missions.json` from disk. The page tells you this if you try.)
+
+To run a workshop across several laptops, host the repository on any static web host instead (for example GitHub Pages) and share that URL.
+
+## Step 3: Connect the Dashboard to Supabase
+
+Choose one:
+
+- **On screen (easiest):** on the start screen click **Set it up** next to "Cloud not configured", then paste the Project URL and key. They are saved in that browser only, so do this once on every laptop, including the students'.
+- **Config file (for a shared deployment):** copy `dashboard/config.example.js` to `dashboard/config.js` and fill in both values. `config.js` is git-ignored, so keys never end up in the repository.
 
 ---
 
-## Step 3: Install Arduino Library
+## Step 4: Install the Arduino Library
 
-### Via Arduino Library Manager (Recommended)
+### Via Arduino Library Manager
 1. Open Arduino IDE 2.x
-2. Go to `Sketch → Include Library → Manage Libraries`
-3. Search: **BeaconAria** → Install
+2. `Sketch → Include Library → Manage Libraries`
+3. Search **BeaconAria** and click **Install** (accept the DHT sensor library dependencies)
 
-### Via ZIP
-1. Download from [github.com/SanketSalviNITK/Beacon_ARIA](https://github.com/SanketSalviNITK/Beacon_ARIA)
+### From this repository (newest version, recommended until the registry is updated)
+1. Zip the `library/` folder (or download the repository ZIP and extract `library/`)
 2. `Sketch → Include Library → Add .ZIP Library`
 
+The mission sketches are then under `File → Examples → BeaconAria`.
+
 ---
 
-## Step 4: Configure the Library
+## Step 5: Configure the Sketches
 
-In your Arduino sketch, add these lines **before** `#include <TheLastBeacon.h>`:
+Every mission sketch starts with two lines that the team copies from its **mission briefing** on the dashboard (there's a **Copy** button):
+
+```cpp
+const char* HOST_ID  = "5821";            // the 4-digit code on the projector
+const char* TEAM_KEY = "VAJRA_VANGUARD";  // the team's exact key
+```
+
+For the cloud missions (6, 7 and the bonus), the facilitator also gives out the Supabase values. These must come **before** the `#include`:
+
 ```cpp
 #define BEACON_SUPABASE_URL "https://YOUR-PROJECT-ID.supabase.co"
 #define BEACON_SUPABASE_KEY "YOUR-ANON-KEY"
 #include <TheLastBeacon.h>
 ```
 
+If they're missing, the board prints `CLOUD: OFF (serial sync only)` at startup and skips cloud calls. Missions 1–5 need only USB.
+
 ---
 
-## Step 5: Running a Workshop Session
+## Step 6: Running a Workshop Session
 
 ### Facilitator (Host)
-1. Open `dashboard/index.html` in Chrome
-2. Click **INITIATE GLOBAL SYNC (HOST)**
-3. Click **GENERATE NEW HOST ID** → a 4-digit code appears (e.g., `5821`)
-4. Share this code with all teams
-5. Set team count → Click **START GLOBAL SYNC**
+1. Open the dashboard and click **HOST NEW MISSION** → **GENERATE NEW HOST ID**. A 4-digit code appears (e.g. `5821`).
+2. Set the number of teams → **START GLOBAL SYNC**. Teams are saved to the database, so if you refresh, use **RESUME SESSION** on the start screen.
+3. Put the dashboard on the projector. Your team list shows each team's key.
+4. **Mission 7 (double-key):** when a team reaches 6/7, click their row (or their node in 3D) and press **⚡ AUTHORIZE FINAL BEACON**. They then hold their button to fire the beacon.
+5. **Overrides:** if a team's hardware fails, open its briefing and use **Mark complete (instructor override)**, or click a progress segment. Both ask for confirmation.
 
 ### Participants (Teams)
-1. Open their mission sketch in Arduino IDE
-2. Set `HOST_ID` to the 4-digit code from the facilitator
-3. Set `TEAM_KEY` to their assigned team name
-4. Upload to NodeMCU → Mission progress auto-syncs to dashboard
+1. Open the dashboard → **JOIN EXISTING MISSION** → enter names and the 4-digit code → choose your team.
+2. In the briefing, **copy your sketch settings** into the mission sketch and upload it.
+3. **Close Arduino IDE's Serial Monitor/Plotter**, then click **🔌 ESTABLISH SERIAL LINK** and choose your board. Only one app can use the USB port at a time.
+4. Mission reports from the board appear automatically. If the HOST_ID or TEAM_KEY is wrong, the dashboard says exactly what to fix.
 
 ---
 
-## Step 6: Data Export (for Research)
+## Step 7: Data Export (for Research)
 
-After the session:
-1. Click the **GLOBAL SYNC** status bar → Opens Live Intel Panel
-2. Click **📥 EXPORT** to download `beacon_session_XXXX_data.json`
-3. This file contains all team mission timestamps and telemetry readings
+1. Click the **GLOBAL SYNC** panel to open **Live Intel**.
+2. Click **📥 EXPORT CSV** (instructor only) to download `beacon_session_XXXX_<date>.csv`. Each row has a timestamp, team key and name, mission number, and one column per telemetry key (`DIST`, `TEMP`, `HUM`, …).
 
 ---
 
-## Wiring Reference
+## Wiring Reference (canonical boot-safe pin map)
 
-See `library/WIRING_GUIDE.md` for full pin diagrams.
+This table matches `hardware.pinMap` in [`missions.json`](../missions.json), which is the single source of truth. See `library/WIRING_GUIDE.md` for diagrams.
 
-| Component | NodeMCU Pin | Mission |
-|---|---|---|
-| Red/Green LED | D1, D2 | Mission 1 |
-| Push Button | D0 | Mission 2 |
-| Ultrasonic Trig/Echo | D6, D7 | Mission 3 |
-| DHT22 Data | D8 | Mission 4 |
-| IR Sensor | D5 | Mission 5 |
-| Buzzer | D3 | Missions 3, 7 |
+| Component | NodeMCU Pin | Missions | Notes |
+|---|---|---|---|
+| Red LED | D1 | 1, 2, 3, 4, 6, 7 | via 220Ω resistor |
+| Green LED | D2 | 1, 2, 7 | via 220Ω resistor |
+| Push Button | D3 | 2, 7 | to GND; internal pull-up |
+| DHT22 / DHT11 data | D4 | 6, 7 | power at 3.3V |
+| Buzzer | D5 | 3, 7 | PWM-capable, for `tone()` |
+| IR Obstacle Sensor | D6 | 4, 7 | reads LOW when an object is detected |
+| HC-SR04 Trig | D7 | 5, 7 | |
+| HC-SR04 Echo | D8 | 5, 7 | voltage divider if the sensor runs at 5V |
+| Analog in | A0 | bonus | |
+
+**Why these pins:** D0 (GPIO16) can't use `INPUT_PULLUP`, so it's not used for the button. A buzzer on D3 (GPIO0) can stop the board from booting, so the buzzer is on D5.
+
+---
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Dashboard shows "ONE MORE STEP" | It was opened as a file. Serve it (Step 2). |
+| "Could not open the board" | Close Arduino IDE's Serial Monitor/Plotter, re-plug, try again. Install the CP2102 or CH340 USB driver if no port appears. |
+| "Board is set to HOST_ID …" | The sketch's `HOST_ID` doesn't match the projector. Copy it from the briefing and re-upload. |
+| "Unknown TEAM_KEY …" | Copy the exact key from the briefing (capitals and underscores, e.g. `AGNI_ARCHERS`). |
+| Board prints `CLOUD: OFF` in Mission 6/7 | Add the two `#define` lines **above** `#include <TheLastBeacon.h>`. |
+| `UPLINK FAILED` | Check the WiFi name and password. ESP8266 only joins 2.4 GHz networks. |
+| Mission 7 never fires | The instructor must press **AUTHORIZE FINAL BEACON** for the team, and the team must hold the button while the IR sensor is clear. |
+| "Could not save teams" when starting | Run `supabase/schema.sql` again (it adds the new columns). |

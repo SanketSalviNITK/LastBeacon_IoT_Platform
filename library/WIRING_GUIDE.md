@@ -6,8 +6,8 @@ The **single canonical pin map** for the NodeMCU (ESP8266 / ESP32) Command Stati
 
 | NodeMCU Pin | GPIO | Component | Mission(s) | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **D1** | GPIO5  | **Red LED**            | 1, 7    | Primary alert light. 220Ω resistor in series. |
-| **D2** | GPIO4  | **Green LED**          | 1, 7    | System-ready light. 220Ω resistor in series. |
+| **D1** | GPIO5  | **Red LED**            | 1–4, 6, 7 | Primary alert light. 220Ω resistor in series. |
+| **D2** | GPIO4  | **Green LED**          | 1, 2, 7 | System-ready light. 220Ω resistor in series. |
 | **D3** | GPIO0  | **Push Button**        | 2, 7    | `INPUT_PULLUP`. Wire between D3 and GND. |
 | **D4** | GPIO2  | **DHT22 / DHT11**      | 6, 7    | Atmosphere sensor (data). Idles HIGH. |
 | **D5** | GPIO14 | **Buzzer**             | 3, 7    | PWM-capable, needed for `tone()`. |

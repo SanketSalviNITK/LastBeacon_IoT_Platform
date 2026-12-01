@@ -1,26 +1,31 @@
+// ---- CLOUD SETUP (from your facilitator) - must come BEFORE the #include ----
+#define BEACON_SUPABASE_URL "https://your-project-id.supabase.co"
+#define BEACON_SUPABASE_KEY "your-anon-public-key"
+
 #include <TheLastBeacon.h>
 #include <DHT.h>
 
 /*
- * MISSION 6: THE GARDEN OF EDEN
- * Objective: Stabilize the atmosphere by monitoring temperature and humidity.
- * 
+ * MISSION 6: EDEN  (Life Support and Cloud Uplink)
+ * Objective: Monitor temperature and humidity and stream both to the cloud.
+ * Concepts:  DHT 1-Wire, float, isnan, WiFi, cloud telemetry
+ *
  * --- WIRING ---
- * DHT Sensor: D4
- * LED Red: D1
+ * DHT22 (or DHT11) data : D4   (power at 3.3V)
+ * Red LED               : D1   (lit once life support is stable)
  * --------------
  */
 
-#define DHTPIN D4
-#define DHTTYPE DHT11 // Change to DHT22 if using that sensor
+#define DHTPIN  D4
+#define DHTTYPE DHT22   // change to DHT11 if your kit has the blue DHT11 sensor
+
+// ---- FILL THESE IN ----
+const char* WIFI_SSID = "YourWiFiName";      // 2.4 GHz network
+const char* WIFI_PASS = "YourWiFiPassword";
+const char* HOST_ID   = "0000";              // 4-digit code on the projector
+const char* TEAM_KEY  = "YOUR_TEAM_KEY";     // e.g. VAJRA_VANGUARD
 
 DHT dht(DHTPIN, DHTTYPE);
-
-const char* WIFI_SSID = "YourWiFiName";
-const char* WIFI_PASS = "YourWiFiPassword";
-const char* HOST_ID = "0000"; 
-const char* TEAM_KEY = "ALPHA_NODE";
-
 BeaconAria aria(TEAM_KEY, HOST_ID);
 
 void setup() {
@@ -28,7 +33,6 @@ void setup() {
   aria.connectWiFi(WIFI_SSID, WIFI_PASS);
   dht.begin();
   pinMode(D1, OUTPUT);
-  
   aria.log("Life support offline. Atmosphere toxicity rising. Calibrate sensors...");
 }
 
@@ -39,24 +43,23 @@ void loop() {
   float t = dht.readTemperature();
 
   if (isnan(h) || isnan(t)) {
-    aria.log("FAILED TO READ ATMOSPHERE SENSORS!");
+    aria.log("FAILED TO READ ATMOSPHERE SENSORS! Check the DHT wiring and DHTTYPE.");
     delay(2000);
     return;
   }
 
-  // LOG DATA TO SERIAL
-  Serial.print("> TEMP: "); Serial.print(t); Serial.print("C | HUMIDITY: "); Serial.print(h); Serial.println("%");
+  Serial.print("> TEMP: "); Serial.print(t); Serial.print(" C | HUMIDITY: "); Serial.print(h); Serial.println(" %");
 
-  // SEND REAL-TIME TELEMETRY TO CLOUD
-  aria.sendTelemetry("TEMP", t);
-  aria.sendTelemetry("HUMIDITY", h);
+  // SEND LIVE TELEMETRY (keys must match the mission contract: TEMP, HUM)
+  aria.sendTelemetry("TEMP", t, 6);
+  aria.sendTelemetry("HUM", h, 6);
 
-  // MISSION SUCCESS CONDITION: If readings are stable and within range
-  if (t > 0 && t < 50) {
-      aria.log("ATMOSPHERE STABILIZED. LIFE SUPPORT RECOVERED.");
-      aria.syncMission(6);
-      digitalWrite(D1, HIGH); // Success indicator
+  // MISSION SUCCESS: plausible, stable readings
+  if (t > 0 && t < 50 && h > 0 && h <= 100) {
+    aria.log("ATMOSPHERE STABILIZED. LIFE SUPPORT RECOVERED.");
+    aria.syncMission(6);
+    digitalWrite(D1, HIGH);
   }
 
-  delay(10000); // 10-second sync interval for environmental data
+  delay(10000); // 10-second telemetry interval
 }

@@ -1,3 +1,7 @@
+// ---- CLOUD SETUP (from your facilitator) - must come BEFORE the #include ----
+#define BEACON_SUPABASE_URL "https://your-project-id.supabase.co"
+#define BEACON_SUPABASE_KEY "your-anon-public-key"
+
 #include <TheLastBeacon.h>
 
 /*
@@ -14,7 +18,7 @@
 const char* WIFI_SSID = "YourWiFiName";
 const char* WIFI_PASS = "YourWiFiPassword";
 const char* HOST_ID = "0000"; 
-const char* TEAM_KEY = "ALPHA_NODE";
+const char* TEAM_KEY = "YOUR_TEAM_KEY";  // e.g. VAJRA_VANGUARD
 
 // ThingSpeak Configuration
 const char* TS_API_KEY = "YOUR_THINGSPEAK_WRITE_KEY";
@@ -34,7 +38,7 @@ void loop() {
   // Read a simulated sensor or actual pin
   int sensorValue = analogRead(A0);
   
-  // 1. Sync to the Last Beacon Dashboard (Proprietary)
+  // 1. Sync to the Last Beacon Dashboard
   aria.sendTelemetry("SENSE", sensorValue);
 
   // 2. Sync to ThingSpeak (Industrial Standard)

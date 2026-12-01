@@ -230,7 +230,7 @@
       "completion": {
         "missionNumber": 7,
         "telemetryKeys": [],
-        "_note": "Authorization model: the dashboard's AUTHORIZE action and the device's isMissionAuthorized(7) check must share a real authorization record. Replace the legacy 'progress == 77' magic-number sentinel with a dedicated authorization flag during the backend hardening phase."
+        "_note": "Authorization model: the dashboard's AUTHORIZE action sets teams.authorized = true and the device's isMissionAuthorized(7) reads that flag (BeaconAria 1.2.0+). The legacy 'progress == 77' sentinel is retired; the dashboard rejects out-of-range progress values."
       }
     }
   ],
@@ -242,7 +242,7 @@
       "slug": "industrial",
       "exampleSketch": "Mission8_Industrial",
       "onProgressBar": false,
-      "_note": "Optional advanced side-quest. Deliberately NOT part of the 0..7 progress bar so core tracking stays unambiguous. Rename the library's legacy 'Mission9_Industrial' to 'Mission8_Industrial' in the next library version to remove the confusing 7 -> 9 gap.",
+      "_note": "Optional advanced side-quest. Deliberately NOT part of the 0..7 progress bar so core tracking stays unambiguous. This repo's library ships it as Mission8_Industrial; the published Beacon_ARIA repo still calls it Mission9_Industrial until its next release.",
       "concept": {
         "title": "Multi-platform Industrial IoT",
         "summary": "Publish the same sensor stream to a third-party industrial cloud (ThingSpeak) alongside the Last Beacon ecosystem.",
@@ -260,12 +260,13 @@
   ],
 
   "conformanceTargets": {
-    "_note": "Files that must be reconciled against this contract. Status reflects work as of this contract's creation.",
-    "library_core": { "path": "Beacon_ARIA-main/src/", "status": "canonical-anchor", "action": "No change to mission order. Fix version banner (v2.0 vs 1.0.0) and adopt boot-safe pin map in examples." },
-    "library_examples": { "path": "Beacon_ARIA-main/examples/", "status": "mostly-aligned", "action": "Rename Mission9_Industrial -> Mission8_Industrial; update pins (buzzer, button, IR) to the canonical boot-safe map." },
-    "dashboard": { "path": "Implementation/dashboard/app.js", "status": "out-of-sync", "action": "Replace hardcoded MISSIONS[] array by loading this file; swap legacy M4/M5, delete the non-existent LDR mission; switch progress to the uniform sync token." },
-    "campaign_dossier": { "path": "Implementation/THE_LAST_BEACON_CAMPAIGN.md", "status": "out-of-sync", "action": "Relabel missions 3-6 to Siren / Trace / Radar / Eden." },
-    "presentation": { "path": "Implementation/presentation/Presentation.tex", "status": "out-of-sync", "action": "Relabel missions 3-6 to match." },
-    "wiring_guides": { "paths": ["Implementation/hardware/WIRING_GUIDE.md", "Beacon_ARIA-main/WIRING_GUIDE.md"], "status": "conflicting", "action": "Merge into one canonical guide using hardware.pinMap above." }
+    "_note": "Files that must stay reconciled against this contract. Status as of BeaconAria 1.2.0 / dashboard Phase 0.",
+    "library_core": { "path": "library/src/", "status": "aligned", "action": "Publish 1.2.0 to the Beacon_ARIA registry repo." },
+    "library_examples": { "path": "library/examples/", "status": "aligned", "action": "Boot-safe pins, TEAM_KEY placeholders, telemetry keys (DIST, TEMP, HUM) and Mission8 naming done." },
+    "dashboard": { "path": "dashboard/app.js", "status": "aligned", "action": "Loads this file; roadmap, docs and progress bar are generated from it." },
+    "wiring_guides": { "paths": ["library/WIRING_GUIDE.md", "docs/SETUP_GUIDE.md"], "status": "aligned", "action": "Both match hardware.pinMap." },
+    "campaign_dossier": { "path": "IoT_Workshop/THE_LAST_BEACON_CAMPAIGN.md (separate repo)", "status": "out-of-sync", "action": "Import into this repo and relabel missions 3-6 to Siren / Trace / Radar / Eden." },
+    "presentation": { "path": "IoT_Workshop/presentation/Presentation.tex (separate repo)", "status": "out-of-sync", "action": "Import into this repo and relabel missions 3-6 to match." },
+    "architecture_figures": { "path": "figures/", "status": "out-of-sync", "action": "system_architecture, data_flow, mission_workflow and diagrams_source.md still show Blynk; redraw for Supabase." }
   }
 }

@@ -15,3 +15,9 @@ desktop.ini
 # Node
 node_modules/
 package-lock.json
+
+# Local dashboard credentials (see dashboard/config.example.js)
+dashboard/config.js
+
+# Playwright / test output
+test-results/

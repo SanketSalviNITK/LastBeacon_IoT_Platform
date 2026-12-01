@@ -1,38 +1,40 @@
 #include <TheLastBeacon.h>
 
 /*
- * MISSION 1: THE SPARK
- * Objective: Initialize the emergency beacon's status lights.
- * 
+ * MISSION 1: THE SPARK  (Power Core Awakening)
+ * Objective: Blink the Red and Green status LEDs in a steady, alternating rhythm.
+ * Concepts:  GPIO, pinMode, digitalWrite, delay
+ *
  * --- WIRING ---
- * LED Red: D1
+ * Red LED   (+220 ohm) : D1
+ * Green LED (+220 ohm) : D2
  * --------------
  */
 
-// REPLACE WITH YOUR DETAILS FROM THE DASHBOARD
-const char* HOST_ID = "0000"; 
-const char* TEAM_KEY = "ALPHA_NODE";
+// ---- FILL THESE IN (both are shown on your Team Console) ----
+const char* HOST_ID  = "0000";           // 4-digit code on the projector
+const char* TEAM_KEY = "YOUR_TEAM_KEY";  // e.g. VAJRA_VANGUARD
 
 BeaconAria aria(TEAM_KEY, HOST_ID);
 
 void setup() {
   aria.begin();
   pinMode(D1, OUTPUT);
-  
+  pinMode(D2, OUTPUT);
   aria.log("Core temperature critical. Awaiting spark...");
 }
 
 void loop() {
   aria.run();
 
-  // MISSION LOGIC: A rhythmic blink signaling for help
+  // MISSION LOGIC: alternate the two status lights
   digitalWrite(D1, HIGH);
-  delay(200);
+  digitalWrite(D2, LOW);
+  delay(400);
   digitalWrite(D1, LOW);
-  delay(200);
+  digitalWrite(D2, HIGH);
+  delay(400);
 
-  // AUTO-SYNC: Tell the dashboard Mission 1 is active
+  // AUTO-SYNC: report Mission 1 (keep the board plugged in; the dashboard listens over USB)
   aria.syncMission(1);
-  
-  delay(1000); // Wait between sync pulses
 }

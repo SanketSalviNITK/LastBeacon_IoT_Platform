@@ -17,10 +17,35 @@
         <div id="setup-screen" class="panel">
             <h1>INITIATING MISSION CONTROL</h1>
             
+            <div id="file-protocol-warning" class="hidden notice-panel">
+                <p class="mission-tag">ONE MORE STEP</p>
+                <p>Browsers block this dashboard when it is opened straight from a file. Serve the repository folder instead:</p>
+                <pre>cd LastBeacon_IoT_Platform
+python3 -m http.server 8000</pre>
+                <p>then open <strong>http://localhost:8000/dashboard/</strong> in Chrome or Edge.</p>
+            </div>
+
             <div id="setup-main">
+                <button id="resume-host-btn" class="big-btn hidden">RESUME SESSION</button>
                 <button id="host-mode-btn" class="big-btn">HOST NEW MISSION</button>
                 <div class="divider">OR</div>
                 <button id="join-mode-btn" class="big-btn secondary">JOIN EXISTING MISSION</button>
+                <button id="demo-mode-btn" class="text-btn">▶ Try demo mode (no hardware or cloud needed)</button>
+                <p id="cloud-status" class="cloud-status"></p>
+            </div>
+
+            <!-- Cloud Config (Hidden) -->
+            <div id="cloud-config" class="hidden">
+                <div class="input-group">
+                    <p class="mission-tag">CLOUD UPLINK SETUP</p>
+                    <p id="cloud-config-msg" class="hint">Paste the values from your Supabase project (Settings → API). They are saved in this browser only.</p>
+                    <label for="cloud-url-input">PROJECT URL</label>
+                    <input type="text" id="cloud-url-input" placeholder="https://your-project-id.supabase.co" autocomplete="off">
+                    <label for="cloud-key-input">ANON / PUBLISHABLE KEY</label>
+                    <input type="text" id="cloud-key-input" placeholder="eyJ... or sb_publishable_..." autocomplete="off">
+                    <button id="save-cloud-btn">SAVE &amp; RELOAD</button>
+                    <button id="cancel-cloud-btn" class="text-btn">← Back</button>
+                </div>
             </div>
 
             <!-- Host Config (Hidden) -->
@@ -36,6 +61,7 @@
                         <input type="number" id="team-count" min="1" max="30" value="5">
                         <button id="start-host-btn">START GLOBAL SYNC</button>
                     </div>
+                    <button class="text-btn back-btn">← Back</button>
                 </div>
             </div>
 
@@ -57,6 +83,7 @@
                         </select>
                         <button id="start-join-btn">ENLIST IN THE FLEET</button>
                     </div>
+                    <button class="text-btn back-btn">← Back</button>
                 </div>
             </div>
             
@@ -78,7 +105,11 @@
                     <h2 id="modal-team-name">Team Name</h2>
                     <p class="mission-tag">OBJECTIVE: MISSION <span id="modal-mission-num">0</span></p>
                     <div id="mission-challenge" class="challenge-box">Challenge Details...</div>
-                    <textarea id="code-input" placeholder="PASTE YOUR loop() CODE HERE..."></textarea>
+                    <div class="settings-box">
+                        <div class="label">YOUR SKETCH SETTINGS</div>
+                        <pre id="sketch-settings"></pre>
+                        <button id="copy-settings-btn" class="mini-btn">📋 COPY</button>
+                    </div>
                     <div id="validation-msg"></div>
                     <button id="verify-btn">VERIFY INTEGRITY</button>
                 </div>
@@ -101,15 +132,7 @@
                     MISSION ROADMAP
                     <button id="close-roadmap">×</button>
                 </div>
-                <div class="roadmap-grid">
-                    <div class="roadmap-item" data-m="0">1. THE SPARK</div>
-                    <div class="roadmap-item" data-m="1">2. IGNITION</div>
-                    <div class="roadmap-item" data-m="2">3. SHIELD</div>
-                    <div class="roadmap-item" data-m="3">4. CLIMATE</div>
-                    <div class="roadmap-item" data-m="4">5. TRACE</div>
-                    <div class="roadmap-item" data-m="5">6. UPLINK</div>
-                    <div class="roadmap-item" data-m="6">7. THE BEACON</div>
-                </div>
+                <div class="roadmap-grid" id="roadmap-grid"></div>
             </div>
 
             <div id="exam-modal" class="panel hidden">
@@ -173,7 +196,7 @@
                             
                             <!-- Cryptographic Telemetry Stamp -->
                             <div class="validation-footer">
-                                VALIDATION HASH: 0x8F9B2C4E978F | PROTOCOL: LB-2084-SEC7 | STATUS: VERIFIED & DEPLOYED
+                                <span id="cert-validation"></span>
                             </div>
                         </div>
                     </div>
@@ -217,7 +240,7 @@
             <div id="aria-log" class="panel">
                 <div class="panel-header">A.R.I.A. SYSTEM LOG</div>
                 <div id="log-content">
-                    <div class="log-entry">> Initializing A.R.I.A. v4.2...</div>
+                    <div class="log-entry">> Initializing A.R.I.A....</div>
                     <div class="log-entry">> Checking Life Support... STABLE</div>
                     <div class="log-entry">> Beacon Signal... WEAK</div>
                 </div>
@@ -247,6 +270,7 @@
 
             <!-- Top Right: Global Progress -->
             <div id="global-status" class="panel">
+                <div class="status-top"><span id="role-badge" class="chip">-</span><button id="mute-btn" class="icon-btn" title="Mute A.R.I.A.">🔊</button></div>
                 <div class="label">GLOBAL SYNC</div>
                 <div id="global-percent">0%</div>
                 <div class="sync-bar"><div id="global-bar-fill"></div></div>
@@ -267,6 +291,16 @@
             </div>
         </div>
     </div>
+
+    <div id="notice-stack" aria-live="polite"></div>
+
+    <!-- Classic (non-module) script: module scripts never run on file://, so this is the only way to explain the fix. -->
+    <script>
+        if (location.protocol === 'file:') {
+            document.getElementById('file-protocol-warning').classList.remove('hidden');
+            document.getElementById('setup-main').classList.add('hidden');
+        }
+    </script>
 
     <!-- Three.js and App Logic -->
     <script type="importmap">
