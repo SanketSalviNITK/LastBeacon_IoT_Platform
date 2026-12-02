@@ -106,6 +106,15 @@ void BeaconAria::sendTelemetry(const char* key, float value, int missionNum) {
     cloudRequest("POST", "/rest/v1/sync_logs", body, nullptr);
 }
 
+void BeaconAria::reportState(const char* key, float value) {
+    Serial.print("[BEACON:STATE:");
+    Serial.print(_hostID); Serial.print(":");
+    Serial.print(_teamKey); Serial.print(":");
+    Serial.print(key); Serial.print(":");
+    Serial.print(value, 2);
+    Serial.println("]");
+}
+
 void BeaconAria::log(const String& message) {
     Serial.print("> LOG: ");
     Serial.println(message);

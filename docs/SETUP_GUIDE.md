@@ -135,19 +135,19 @@ If they're missing, the board prints `CLOUD: OFF (serial sync only)` at startup 
 
 ## Wiring Reference (canonical boot-safe pin map)
 
-This table matches `hardware.pinMap` in [`missions.json`](../missions.json), which is the single source of truth. See `library/WIRING_GUIDE.md` for diagrams.
+This table matches `hardware.pinMap` and `hardware.wireColors` in [`missions.json`](../missions.json), which is the single source of truth. Power is always **red (3V3)** and **black (GND)**. For step-by-step wiring per mission, use the [Mission Guide](../guide/).
 
-| Component | NodeMCU Pin | Missions | Notes |
-|---|---|---|---|
-| Red LED | D1 | 1, 2, 3, 4, 6, 7 | via 220Ω resistor |
-| Green LED | D2 | 1, 2, 7 | via 220Ω resistor |
-| Push Button | D3 | 2, 7 | to GND; internal pull-up |
-| DHT22 / DHT11 data | D4 | 6, 7 | power at 3.3V |
-| Buzzer | D5 | 3, 7 | PWM-capable, for `tone()` |
-| IR Obstacle Sensor | D6 | 4, 7 | reads LOW when an object is detected |
-| HC-SR04 Trig | D7 | 5, 7 | |
-| HC-SR04 Echo | D8 | 5, 7 | voltage divider if the sensor runs at 5V |
-| Analog in | A0 | bonus | |
+| Component | NodeMCU Pin | Wire colour | Missions | Notes |
+|---|---|---|---|---|
+| Red LED | D1 | Brown | 1, 2, 3, 4, 6, 7 | via 220Ω resistor |
+| Green LED | D2 | Orange | 1, 2, 7 | via 220Ω resistor |
+| Push Button | D3 | Yellow | 2, 7 | to GND; internal pull-up |
+| DHT22 / DHT11 data | D4 | Green | 6, 7 | power at 3.3V |
+| Buzzer | D5 | Blue | 3, 7 | PWM-capable, for `tone()` |
+| IR Obstacle Sensor | D6 | Violet | 4, 7 | reads LOW when an object is detected |
+| HC-SR04 Trig | D7 | Grey | 5, 7 | |
+| HC-SR04 Echo | D8 | White | 5, 7 | voltage divider if the sensor runs at 5V |
+| Analog in | A0 | White + tape tag | bonus | |
 
 **Why these pins:** D0 (GPIO16) can't use `INPUT_PULLUP`, so it's not used for the button. A buzzer on D3 (GPIO0) can stop the board from booting, so the buzzer is on D5.
 

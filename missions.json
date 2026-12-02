@@ -59,7 +59,56 @@
       "All sensor VCC -> 3V3, all GND common to NodeMCU GND.",
       "LEDs via 220 ohm series resistor.",
       "Do not power components from Vin while running on USB."
-    ]
+    ],
+    "wireColors": {
+      "_note": "One wire colour per board pin, identical on the bench board and the island board, so a transfer is a copy. 3V3 and GND keep the universal red/black; signal pins follow the resistor colour-code order (brown, orange, yellow, green, blue, violet, grey, white), skipping red and black. Colour = pin, not the part's colour: the green LED's wire is orange because it is on D2.",
+      "3V3": { "name": "Red",    "hex": "#d7261e" },
+      "GND": { "name": "Black",  "hex": "#1b1b1b" },
+      "D1":  { "name": "Brown",  "hex": "#7b4a2a" },
+      "D2":  { "name": "Orange", "hex": "#f08a24" },
+      "D3":  { "name": "Yellow", "hex": "#f2c31b" },
+      "D4":  { "name": "Green",  "hex": "#2e9e4f" },
+      "D5":  { "name": "Blue",   "hex": "#2563eb" },
+      "D6":  { "name": "Violet", "hex": "#7c3aed" },
+      "D7":  { "name": "Grey",   "hex": "#8a8f94" },
+      "D8":  { "name": "White",  "hex": "#f4f4f1" },
+      "A0":  { "name": "White with a tape tag", "hex": "#f4f4f1", "tagged": true }
+    },
+    "parts": {
+      "_note": "How each part connects. 'to' is a board pin; the wire colour comes from wireColors. Used by the mission guide (guide/index.html).",
+      "led_red": { "label": "Red LED + 220 Ω resistor", "kit": "2 (1 moves to the island, 1 stays on the bench)",
+        "connections": [ { "terminal": "Long leg (+)", "via": "220 Ω resistor", "to": "D1" }, { "terminal": "Short leg (−, flat rim)", "to": "GND" } ],
+        "checks": ["Long leg goes through the resistor to the brown wire", "Flat side of the rim goes to black"] },
+      "led_green": { "label": "Green LED + 220 Ω resistor", "kit": "2 (1 moves to the island, 1 stays on the bench)",
+        "connections": [ { "terminal": "Long leg (+)", "via": "220 Ω resistor", "to": "D2" }, { "terminal": "Short leg (−, flat rim)", "to": "GND" } ],
+        "checks": ["Long leg goes through the resistor to the orange wire", "Flat side of the rim goes to black"] },
+      "button": { "label": "Push button", "kit": "1",
+        "connections": [ { "terminal": "Leg A", "to": "D3" }, { "terminal": "Leg B (diagonally opposite)", "to": "GND" } ],
+        "checks": ["Use diagonally opposite legs so the press actually closes the circuit", "No resistor: the sketch uses INPUT_PULLUP"] },
+      "buzzer": { "label": "Passive buzzer", "kit": "1",
+        "connections": [ { "terminal": "+ (longer leg / marked +)", "to": "D5" }, { "terminal": "−", "to": "GND" } ],
+        "checks": ["Passive buzzer (no sticker on top): an active buzzer cannot play the siren sweep"] },
+      "ir_sensor": { "label": "IR obstacle sensor", "kit": "1",
+        "connections": [ { "terminal": "VCC", "to": "3V3" }, { "terminal": "GND", "to": "GND" }, { "terminal": "OUT", "to": "D6" } ],
+        "checks": ["Turn the blue trimmer until the sensor's LED trips at about 5 cm"] },
+      "ultrasonic_trig": { "label": "HC-SR04P ultrasonic sensor (3.3 V)", "kit": "1",
+        "connections": [ { "terminal": "VCC", "to": "3V3" }, { "terminal": "Trig", "to": "D7" }, { "terminal": "Echo", "to": "D8" }, { "terminal": "GND", "to": "GND" } ],
+        "checks": ["Use the 3.3 V HC-SR04P. A 5 V HC-SR04 needs 5 V power and a 1 kΩ / 2 kΩ divider on Echo"] },
+      "ultrasonic_echo": { "sameAs": "ultrasonic_trig" },
+      "dht": { "label": "DHT22 temperature + humidity", "kit": "1",
+        "connections": [ { "terminal": "+ / VCC", "to": "3V3" }, { "terminal": "OUT / DATA", "to": "D4" }, { "terminal": "− / GND", "to": "GND" } ],
+        "checks": ["Modules have the pull-up built in; a bare 4-pin DHT22 needs a 10 kΩ resistor from DATA to 3V3"] },
+      "analog_in": { "label": "10 kΩ potentiometer (bonus, optional)", "kit": "1",
+        "connections": [ { "terminal": "Outer leg", "to": "3V3" }, { "terminal": "Middle leg (wiper)", "to": "A0" }, { "terminal": "Other outer leg", "to": "GND" } ],
+        "checks": ["Middle leg is the one that goes to A0"] }
+    }
+  },
+
+  "buildWorkflow": {
+    "model": "two-board",
+    "_note": "Each team has a BENCH board for experiments and an ISLAND board fixed to the printed station. Every mission is proven on the bench, then the new part is moved to the island with identical wiring while the island stays OFF. After Mission 6 the team powers the island on for the first time: it runs the preloaded IslandOS firmware, self-tests every subsystem and comes alive. Mission 7 (double-key) is performed on the powered island.",
+    "benchSketches": "library/examples/MissionN_*",
+    "islandFirmware": "library/examples/IslandOS"
   },
 
   "progressColors": {
@@ -95,6 +144,7 @@
         "successCriteria": "Continuous alternating blink; the node reports Mission 1 complete."
       },
       "subsystem": { "name": "Power Core", "lightsUp": "Station base begins to glow", "colorOnComplete": "#ff6600" },
+      "station": { "module": "Power core", "printedParts": ["Frosted core chamber"], "mount": "Push both LEDs up through the chamber floor so they glow through the frosted walls, then snap the chamber onto the centre of the island." },
       "completion": { "missionNumber": 1, "telemetryKeys": [] }
     },
     {
@@ -117,6 +167,7 @@
         "successCriteria": "LED responds only to a genuine button hold; the node reports Mission 2 complete."
       },
       "subsystem": { "name": "Airlock / Access Control", "lightsUp": "The station gate opens", "colorOnComplete": "#ff9900" },
+      "station": { "module": "Airlock gate", "printedParts": ["Gate frame and doors", "Button console"], "mount": "Press the button into the console with its legs through the slots, then snap the console beside the gate." },
       "completion": { "missionNumber": 2, "telemetryKeys": [] }
     },
     {
@@ -139,6 +190,7 @@
         "successCriteria": "A clear, repeating two-tone siren; the node reports Mission 3 complete."
       },
       "subsystem": { "name": "Defense Grid", "lightsUp": "Warning ring around the tower ignites", "colorOnComplete": "#ffcc00" },
+      "station": { "module": "Defense ring", "printedParts": ["Spine segment", "Ring collar with grille"], "mount": "Fit the buzzer behind the ring's front grille, then slide the ring down over the spine segment." },
       "completion": { "missionNumber": 3, "telemetryKeys": [] }
     },
     {
@@ -153,7 +205,7 @@
         "summary": "Read a digital IR obstacle sensor (active-low) and react to detected motion with boolean logic.",
         "keywords": ["digitalRead", "boolean logic", "active-low", "event detection"]
       },
-      "hardware": { "components": ["ir_sensor", "buzzer"] },
+      "hardware": { "components": ["ir_sensor", "led_red"] },
       "narrative": {
         "hook": "The alarm can sound, but we are blind. Something moves in the dark corridor of Sector 7. Restore the perimeter sensors and trace it.",
         "objective": "Detect motion with the IR sensor and trigger an alert when the perimeter is breached.",
@@ -161,6 +213,7 @@
         "successCriteria": "Alert fires the instant the IR sensor detects an object; the node reports Mission 4 complete."
       },
       "subsystem": { "name": "Perimeter Sensors", "lightsUp": "Corridor sensor grid flickers on", "colorOnComplete": "#33ff00" },
+      "station": { "module": "Perimeter wall", "printedParts": ["Wall with sensor mount", "Corridor track and intruder figure"], "mount": "Clip the IR sensor into the wall so it looks across the corridor, then lay the corridor track in front of it." },
       "completion": { "missionNumber": 4, "telemetryKeys": [] }
     },
     {
@@ -183,6 +236,7 @@
         "successCriteria": "Accurate distance readings stream to the dashboard; the node reports Mission 5 complete."
       },
       "subsystem": { "name": "Landing Array", "lightsUp": "Drone landing pad lights up", "colorOnComplete": "#00ffcc" },
+      "station": { "module": "Landing pad", "printedParts": ["Arm and landing pad", "Drone and guide rod"], "mount": "Seat the sensor in the pad with both round 'eyes' facing up, and route its four wires down the arm." },
       "completion": { "missionNumber": 5, "telemetryKeys": ["DIST"] }
     },
     {
@@ -205,6 +259,7 @@
         "successCriteria": "Stable temp/humidity telemetry appears in the Live Intel feed; the node reports Mission 6 complete."
       },
       "subsystem": { "name": "Life Support and Uplink Dish", "lightsUp": "Atmosphere stabilizes; the uplink dish powers on", "colorOnComplete": "#00ccff" },
+      "station": { "module": "Eden dome", "printedParts": ["Vented dome", "Uplink dish"], "mount": "Stand the DHT22 inside the dome, away from the board's heat, with the vents open." },
       "completion": { "missionNumber": 6, "telemetryKeys": ["TEMP", "HUM"] }
     },
     {
@@ -227,6 +282,7 @@
         "successCriteria": "Double-key handshake completes; LEDs and buzzer play the victory sequence; the node reports Mission 7 complete."
       },
       "subsystem": { "name": "The Last Beacon", "lightsUp": "The beacon fires a victory beam into the sky", "colorOnComplete": "#ffffff" },
+      "station": { "module": "Beacon cap", "printedParts": ["Spine top", "Lens and cap", "Launch key"], "mount": "No new wires. Fit the spine top and the beacon cap, and slot the launch key over the airlock button." },
       "completion": {
         "missionNumber": 7,
         "telemetryKeys": [],
@@ -242,6 +298,7 @@
       "slug": "industrial",
       "exampleSketch": "Mission8_Industrial",
       "onProgressBar": false,
+      "station": { "module": "Industrial mast", "printedParts": ["Lattice mast", "Dial knob"], "mount": "Bench-only side-quest: the potentiometer sits under the dial knob at the foot of the mast." },
       "_note": "Optional advanced side-quest. Deliberately NOT part of the 0..7 progress bar so core tracking stays unambiguous. This repo's library ships it as Mission8_Industrial; the published Beacon_ARIA repo still calls it Mission9_Industrial until its next release.",
       "concept": {
         "title": "Multi-platform Industrial IoT",

@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a maker's build booklet for a classroom kit
+   IDEA the printed step-by-step instruction sheet that ships with an electronics kit, one chapter per mission
+   PICTURE a wiring diagram per mission, drawn from missions.json in the real wire colours
+   COLOUR white paper / graphite night, black ink, signal orange accent, wire colours as the only other hues
+   TYPE Archivo 800 titles + Archivo text, monospace only for code
+   LAYOUT laptop: mission rail left, chapter right with bench and island stages; phone: rail becomes a scrolling strip */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141618);--ink:light-dark(#141516,#f0f0ec);--mute:light-dark(#5b6064,#a9aeb1);--line:light-dark(#e2e2de,#2d3135);--panel:light-dark(#f6f5f1,#1c1f22);--orange:#ff5a1f;--oink:light-dark(#c23c09,#ff8a5c);--ok:light-dark(#0b7a3e,#4ad08a);--warn:light-dark(#8a5a00,#f2c31b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--oink)}
+code,pre{font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between;padding-block:24px 16px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
+h1{font-weight:800;font-size:clamp(32px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.top p{margin:4px 0 0;color:var(--mute)}
+.team{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.team label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
+.team input{font:500 16px Archivo,sans-serif;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:11em}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));gap:36px}
+nav{position:sticky;top:0;align-self:start;padding-top:22px;max-height:100svh;overflow:auto}
+nav a{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:9px 8px;text-decoration:none;color:var(--ink);border-left:3px solid transparent}
+nav a .n{font-weight:800;font-size:20px;color:var(--mute)}
+nav a .s{font-size:13px;color:var(--ok);font-weight:700}
+nav a[aria-current=page]{border-left-color:var(--orange);background:var(--panel)}
+nav a[aria-current=page] .n{color:var(--orange)}
+nav .grp{font-size:13px;color:var(--mute);margin:14px 8px 4px}
+main{padding-block:22px 80px;max-width:980px}
+.kicker{font-weight:700;color:var(--oink);font-size:15px}
+h2{font-weight:800;font-size:clamp(30px,3.6vw,44px);line-height:1.05;letter-spacing:-.02em;margin:4px 0 8px}
+.lead{font-size:18px;max-width:62ch;margin:0}
+.aria{margin:14px 0 0;padding:12px 16px;background:var(--panel);border-left:3px solid var(--orange);font-style:italic;max-width:62ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fact{border:1px solid var(--line);padding:4px 10px;font-size:14px}
+.stage{margin-top:34px;border-top:4px solid var(--ink);padding-top:14px}
+.stage.island{border-top-color:var(--orange)}
+.stage h3{display:flex;align-items:baseline;gap:12px;font-size:24px;letter-spacing:-.01em;margin:0 0 4px}
+.stage h3 b{font-size:40px;line-height:1;color:var(--orange)}
+.stage .why{color:var(--mute);margin:0 0 14px;max-width:66ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+h4{font-size:15px;margin:18px 0 8px}
+.parts{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.parts li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tagm{font-size:12px;font-weight:700;padding:1px 7px;border-radius:2px;white-space:nowrap;align-self:center}
+.tagm.move{background:color-mix(in srgb,var(--orange) 18%,var(--bg));color:var(--oink)}
+.tagm.stay{background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px;padding:9px 0;border-bottom:1px solid var(--line)}
+ol.steps>li::before{content:counter(s);font-weight:800;font-size:20px;color:var(--orange);line-height:1.2}
+.wire{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;white-space:nowrap}
+.sw{display:inline-block;width:26px;height:10px;border-radius:5px;border:1px solid rgba(0,0,0,.35)}
+.pin{font-weight:800;font-size:13px;padding:1px 7px;border:1.5px solid var(--ink);border-radius:2px;white-space:nowrap}
+.arrow{color:var(--mute)}
+.fig{border:1px solid var(--line);background:var(--panel);padding:10px}
+.fig svg{display:block;width:100%;height:auto}
+.fig svg text{font-family:Archivo,sans-serif;fill:var(--ink)}
+.fig .cap{font-size:13px;color:var(--mute);margin-top:6px}
+pre{background:#17191b;color:#ececE6;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5;margin:0}
+pre .c{color:#8f979c}
+.note{padding:10px 14px;border:1px solid var(--line);background:var(--panel);font-size:15px;margin-top:12px}
+.note.warn{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+.note b{font-weight:700}
+.check{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.check li{border-bottom:1px solid var(--line)}
+.check label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:9px 2px;cursor:pointer;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--orange);margin:2px 0 0}
+.done{margin-top:12px;font-weight:700;color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700}
+.scroll{overflow-x:auto}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
+.pager a{font-weight:700;text-decoration:none}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(12em,1fr));gap:8px 18px;margin-top:10px}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr);gap:0}nav{position:static;display:flex;overflow-x:auto;gap:4px;padding:10px 0;border-bottom:1px solid var(--line);max-height:none}nav .grp{display:none}nav a{display:flex;flex:none;gap:6px;border-left:0;border-bottom:3px solid transparent;white-space:nowrap}nav a .n{font-size:16px}nav a .s:empty{display:none}nav a[aria-current=page]{border-bottom-color:var(--orange)}nav a .t{font-size:14px}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{overflow-x:auto}.fig svg{min-width:540px}.team input{width:9em}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>The Last Beacon: Mission Guide</h1>
+    <p>Prove each mission on your bench board, then copy it onto your island. Same pins, same wire colours.</p>
+  </div>
+  <div class="team">
+    <label>HOST_ID (projector)<input id="hostId" inputmode="numeric" maxlength="4" placeholder="5821" autocomplete="off"></label>
+    <label>TEAM_KEY<input id="teamKey" placeholder="VAJRA_VANGUARD" autocomplete="off"></label>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Missions"></nav>
+  <main id="main"><p>Loading the mission contract…</p></main>
+</div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('lbguide:' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('lbguide:' + k, JSON.stringify(v)); } catch {} }
+};
+const REPO = 'https://github.com/SanketSalviNITK/LastBeacon_IoT_Platform/blob/main/library/examples/';
+let C, WC, PARTS, MISSIONS, BONUS;
+
+async function load() {
+  for (const url of ['../missions.json', 'missions.json']) {
+    try { const r = await fetch(url); if (r.ok) return await r.json(); } catch {}
+  }
+  throw new Error('missions.json not found');
+}
+
+// ---------- helpers ----------
+const team = () => ({ host: store.get('host', '') || '5821', key: store.get('key', '') || 'YOUR_TEAM_KEY' });
+const partOf = (id) => { const p = PARTS[id]; return p && p.sameAs ? partOf(p.sameAs) : { id: p && p.sameAs ? p.sameAs : id, ...p }; };
+function partsFor(m) {
+  const seen = new Set(), out = [];
+  for (const id of m.hardware.components) { const p = partOf(id); if (!seen.has(p.id)) { seen.add(p.id); out.push(p); } }
+  return out;
+}
+// first mission (by order) in which each part appears: that is when it moves to the island
+const firstUse = {};
+function wireColour(pin) { return WC[pin] || { name: pin, hex: '#999' }; }
+function chip(pin) {
+  const w = wireColour(pin);
+  return `<span class="chip"><span class="sw" style="background:${w.hex}"></span>${esc(w.name)}${w.tagged ? ' 🏷' : ''}</span>`;
+}
+function wireLine(c) {
+  return `<span class="wire">${chip(c.to)}<span>${esc(c.terminal)}</span>${c.via ? `<span class="arrow">→</span><span>${esc(c.via)}</span>` : ''}<span class="arrow">→</span><span class="pin">${esc(c.to)}</span></span>`;
+}
+
+// ---------- wiring diagram, drawn from the part connections ----------
+const PIN_ORDER = ['3V3', 'GND', 'D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'A0'];
+function diagram(parts, title) {
+  const pins = PIN_ORDER.filter(p => parts.some(pt => pt.connections.some(c => c.to === p)));
+  const rowH = 34, top = 44, W = 640;
+  const pinY = {}; pins.forEach((p, i) => pinY[p] = top + i * rowH);
+  let y = 26; const boxes = [];
+  for (const p of parts) {
+    const h = 30 + p.connections.length * 30 + 8;
+    boxes.push({ p, y, h }); y += h + 16;
+  }
+  const H = Math.max(top + pins.length * rowH + 10, y) + 6;
+  const bx = 20, bw = 168, px = 410, pw = 210;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">`;
+  s += `<rect x="${bx}" y="10" width="${bw}" height="${H - 20}" rx="6" fill="#1e6b3d"/><text x="${bx + 12}" y="32" font-size="14" font-weight="700" style="fill:#fff">NodeMCU</text>`;
+  pins.forEach(p => {
+    s += `<rect x="${bx + bw - 52}" y="${pinY[p] - 11}" width="44" height="22" rx="3" fill="#111"/><text x="${bx + bw - 30}" y="${pinY[p] + 5}" font-size="13" font-weight="700" text-anchor="middle" style="fill:#fff">${p}</text>`;
+  });
+  let wires = '', dots = '';
+  boxes.forEach(({ p, y: by, h }) => {
+    s += `<rect x="${px}" y="${by}" width="${pw}" height="${h}" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="${px + 12}" y="${by + 21}" font-size="14" font-weight="700">${esc(p.label.replace(/ \(.*\)$/, ''))}</text>`;
+    p.connections.forEach((c, i) => {
+      const ty = by + 30 + i * 30 + 14, sy = pinY[c.to], w = wireColour(c.to);
+      const d = `M${bx + bw - 6} ${sy} C ${(bx + bw + px) / 2} ${sy}, ${(bx + bw + px) / 2} ${ty}, ${px} ${ty}`;
+      wires += `<path d="${d}" fill="none" stroke="#555" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${w.hex}" stroke-width="4" stroke-linecap="round"/>`;
+      if (c.via) {
+        const mx = (bx + bw + px) / 2 + 40, my = (sy + ty) / 2 + (ty - sy) * 0.18;
+        dots += `<rect x="${mx - 16}" y="${my - 6}" width="32" height="12" rx="5" fill="#e7cfa0" stroke="#8b6a3a"/><text x="${mx}" y="${my - 10}" font-size="11" text-anchor="middle">${esc(c.via.replace(' resistor', ''))}</text>`;
+      }
+      dots += `<circle cx="${px}" cy="${ty}" r="5" fill="${w.hex}" stroke="#333"/><text x="${px + 14}" y="${ty + 5}" font-size="13">${esc(c.terminal)}</text>`;
+    });
+  });
+  return s + wires + dots + '</svg>';
+}
+
+// ---------- pages ----------
+function navHtml(cur) {
+  const done = (n) => store.get(`installed:${team().key}:${n}`, false);
+  const item = (href, n, t, d) => `<a href="#${href}" ${cur === href ? 'aria-current="page"' : ''}><span class="n">${n}</span><span class="t">${esc(t)}</span><span class="s">${d ? '✓' : ''}</span></a>`;
+  let h = `<div class="grp">Before you start</div>` + item('start', '0', 'Kit, colours, setup', false);
+  h += `<div class="grp">Bench → island</div>`;
+  MISSIONS.forEach(m => { if (m.id < 7) h += item('m' + m.id, m.id, m.codename, done(m.id)); });
+  h += `<div class="grp">The eureka moment</div>` + item('m7', '7', 'Power on + launch', false);
+  if (BONUS) h += `<div class="grp">Side-quest</div>` + item('bonus', '★', BONUS.codename, false);
+  h += `<div class="grp">Instructor</div>` + item('instructor', 'i', 'Prepare the island boards', false);
+  return h;
+}
+
+function settingsSnippet(m) {
+  const t = team(); const cloud = m.id >= 6 || m === BONUS;
+  let s = '';
+  if (cloud) s += `#define BEACON_SUPABASE_URL "https://your-project-id.supabase.co"  <span class="c">// from your instructor</span>\n#define BEACON_SUPABASE_KEY "your-anon-public-key"\n\n`;
+  if (cloud) s += `const char* WIFI_SSID = "YourWiFiName";\nconst char* WIFI_PASS = "YourWiFiPassword";\n`;
+  s += `const char* HOST_ID  = "${esc(t.host)}";\nconst char* TEAM_KEY = "${esc(t.key)}";`;
+  return s;
+}
+
+function missionPage(m) {
+  const parts = partsFor(m);
+  const isNew = (p) => firstUse[p.id] === m.id;
+  const moving = parts.filter(isNew), staying = parts.filter(p => !isNew(p));
+  const sketch = m.exampleSketch;
+  const tk = team().key;
+  const checks = [];
+  moving.forEach(p => {
+    p.connections.forEach(c => checks.push(`${wireColour(c.to).name} wire: ${c.terminal}${c.via ? ' → ' + c.via : ''} → ${c.to}`));
+    (p.checks || []).forEach(x => checks.push(x));
+  });
+  checks.push(`${m.station.module} mounted: ${m.station.mount}`);
+  checks.push('Another team has checked every wire against this list');
+  const ck = (i) => store.get(`ck:${tk}:${m.id}:${i}`, false);
+  return `
+  <div class="kicker">Mission ${m.id} · ${esc(m.concept.title)}</div>
+  <h2>${esc(m.codename)}</h2>
+  <p class="lead">${esc(m.narrative.hook)}</p>
+  <div class="facts"><span class="fact"><b>Concept:</b> ${m.concept.keywords.map(esc).join(', ')}</span><span class="fact"><b>Station module:</b> ${esc(m.station.module)}</span><span class="fact"><b>Sketch:</b> ${esc(sketch)}</span></div>
+
+  <section class="stage">
+    <h3><b>A</b>Bench board: prove it works</h3>
+    <p class="why">Build and test on your bench board, plugged into the laptop. Nothing on the island yet.</p>
+    <div class="cols">
+      <div>
+        <h4>Parts</h4>
+        <ul class="parts">${moving.map(p => `<li><span>${esc(p.label)}</span><span class="tagm move">moves to island</span></li>`).join('')}${staying.map(p => `<li><span>${esc(p.label)}</span><span class="tagm stay">bench spare, stays</span></li>`).join('')}</ul>
+        <h4>Wire it (bench board)</h4>
+        <ol class="steps">${parts.flatMap(p => p.connections.map(c => `<li><div><div style="font-size:13px;color:var(--mute)">${esc(p.label)}</div>${wireLine(c)}</div></li>`)).join('')}</ol>
+      </div>
+      <div>
+        <div class="fig">${diagram(parts, `Wiring for mission ${m.id}`)}<div class="cap">Wire colour = board pin. Every wire keeps this colour on the island too.</div></div>
+      </div>
+    </div>
+    <h4>Upload and run</h4>
+    <ol class="steps">
+      <li><div>Arduino IDE → <b>File → Examples → BeaconAria → ${esc(sketch)}</b> (<a href="${REPO}${encodeURIComponent(sketch)}/${encodeURIComponent(sketch)}.ino" target="_blank" rel="noopener">view source</a>)</div></li>
+      <li><div>Replace the settings at the top with yours:<pre>${settingsSnippet(m)}</pre></div></li>
+      <li><div>Tools → Board → <b>NodeMCU 1.0 (ESP-12E Module)</b>, pick the port, click <b>Upload</b>.</div></li>
+      <li><div>Close the Serial Monitor, then on the dashboard click <b>🔌 Establish Serial Link</b> and choose the bench board.</div></li>
+    </ol>
+    <div class="note"><b>Success looks like:</b> ${esc(m.narrative.successCriteria)} The dashboard marks your team ${m.id}/7.</div>
+    <p class="aria">A.R.I.A.: “${esc(m.narrative.ariaLine)}”</p>
+  </section>
+
+  <section class="stage island">
+    <h3><b>B</b>Island board: install it, power OFF</h3>
+    <p class="why">The island stays unplugged until Mission 7. You are building it blind, so copy the bench exactly.</p>
+    <div class="note warn"><b>Island unplugged?</b> No USB cable and no power bank in the island board while you wire.</div>
+    <div class="cols">
+      <div>
+        <h4>Move these wires</h4>
+        <ol class="steps">
+          <li><div>Unplug the bench board from the laptop.</div></li>
+          <li><div>Take ${moving.map(p => esc(p.label)).join(' and ')} off the bench.${staying.length ? ` Leave the bench spare (${staying.map(p => esc(p.label)).join(', ')}) where it is.` : ''}</div></li>
+          ${moving.flatMap(p => p.connections.map(c => `<li><div>${wireLine(c)}</div></li>`)).join('')}
+          <li><div><b>Mount ${esc(m.station.module)}:</b> ${esc(m.station.mount)} <span style="color:var(--mute)">(printed: ${m.station.printedParts.map(esc).join(', ')})</span></div></li>
+        </ol>
+      </div>
+      <div>
+        <h4>Install checklist</h4>
+        <ul class="check" data-m="${m.id}">${checks.map((c, i) => `<li><label><input type="checkbox" data-i="${i}" ${ck(i) ? 'checked' : ''}><span>${esc(c)}</span></label></li>`).join('')}</ul>
+        <div class="done" id="doneMsg" ${checks.every((_, i) => ck(i)) ? '' : 'hidden'}>✓ ${esc(m.station.module)} installed. On to the next mission.</div>
+      </div>
+    </div>
+  </section>
+  ${pager('m' + m.id)}`;
+}
+
+function powerOnPage() {
+  const m7 = MISSIONS.find(m => m.id === 7);
+  const boot = [
+    ['1', 'Power core', 'Red and green flash in turn', 'Brown (D1), orange (D2), LED legs'],
+    ['2', 'Airlock gate', 'Button reads released', 'Yellow (D3), diagonal legs'],
+    ['3', 'Defense ring', 'Rising five-note chirp', 'Blue (D5), passive buzzer'],
+    ['4', 'Perimeter wall', 'Corridor clear', 'Violet (D6), clear the corridor'],
+    ['5', 'Landing pad', 'Distance echo received', 'Grey (D7), white (D8), 3.3 V sensor'],
+    ['6', 'Eden dome', 'Temperature read', 'Green (D4), DHT type'],
+    ['7', 'Uplink', 'Wi-Fi + cloud connected', 'Wi-Fi name and password, cloud settings']
+  ];
+  const all = MISSIONS.filter(m => m.id < 7).flatMap(m => partsFor(m).filter(p => firstUse[p.id] === m.id).flatMap(p => p.connections.map(c => [c.to, c.terminal, p.label, m.station.module])));
+  return `
+  <div class="kicker">Mission 7 · ${esc(m7.concept.title)}</div>
+  <h2>Power on the island</h2>
+  <p class="lead">Every subsystem is installed and nothing has ever run. Plug the island in and A.R.I.A. wakes up, one subsystem at a time.</p>
+  <section class="stage island">
+    <h3><b>1</b>Final inspection</h3>
+    <p class="why">Check the whole island against this table before power goes in. Another team reads, you point.</p>
+    <div class="scroll"><table><thead><tr><th>Wire</th><th>Pin</th><th>Part terminal</th><th>Module</th></tr></thead><tbody>
+    ${all.map(([pin, term, label, mod]) => `<tr><td>${chip(pin)}</td><td><span class="pin">${esc(pin)}</span></td><td>${esc(label.replace(/ \(.*\)$/, ''))}: ${esc(term)}</td><td>${esc(mod)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="note"><b>Mount the beacon cap:</b> ${esc(m7.station.mount)}</div>
+  </section>
+  <section class="stage island">
+    <h3><b>2</b>Power on and watch the boot</h3>
+    <p class="why">Connect the power bank (or USB). The island runs the preloaded Island OS and tests each subsystem in mission order.</p>
+    <div class="scroll"><table><thead><tr><th>#</th><th>Subsystem</th><th>You should see or hear</th><th>If it says FAULT, check</th></tr></thead><tbody>
+    ${boot.map(b => `<tr><td><b>${b[0]}</b></td><td>${b[1]}</td><td>${b[2]}</td><td>${b[3]}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="note">All seven online: a four-note fanfare, the green light stays on and the dashboard shows your island online. A fault blinks the red light as many times as the subsystem number. Fix that one wire, then press <b>RST</b>.</div>
+  </section>
+  <section class="stage island">
+    <h3><b>3</b>The double-key launch</h3>
+    <ol class="steps">
+      <li><div>Ask your instructor to press <b>⚡ Authorize Final Beacon</b> for your team.</div></li>
+      <li><div>Keep the corridor clear, turn the launch key and <b>hold it</b>.</div></li>
+      <li><div>Victory lights and melody: ${esc(m7.narrative.successCriteria)}</div></li>
+    </ol>
+    <p class="aria">A.R.I.A.: “${esc(m7.narrative.ariaLine)}”</p>
+  </section>
+  ${pager('m7')}`;
+}
+
+function startPage() {
+  const kit = Object.entries(PARTS).filter(([k, p]) => !k.startsWith('_') && !p.sameAs);
+  return `
+  <div class="kicker">Before you start</div>
+  <h2>Two boards, one island</h2>
+  <p class="lead">Your team has a <b>bench board</b> for experiments and an <b>island board</b> fixed into the printed station. Each mission is proven on the bench, then copied onto the island with the power off. After Mission 6 you switch the island on for the first time.</p>
+  <section class="stage">
+    <h3><b>1</b>The wire colour code</h3>
+    <p class="why">One colour per board pin, the same on both boards. Red and black are always power and ground. The rest follow the resistor colour code order.</p>
+    <div class="legend">${Object.entries(WC).filter(([k]) => !k.startsWith('_')).map(([pin]) => `<div>${chip(pin)} <span class="arrow">→</span> <span class="pin">${pin}</span></div>`).join('')}</div>
+    <div class="note">The colour belongs to the <b>pin</b>, not the part: the green LED uses the orange wire because it sits on D2.</div>
+  </section>
+  <section class="stage">
+    <h3><b>2</b>Your kit</h3>
+    <div class="scroll"><table><thead><tr><th>Part</th><th>Qty</th></tr></thead><tbody>
+      <tr><td>NodeMCU ESP8266 + expansion board</td><td>2 (bench + island)</td></tr>
+      <tr><td>Micro-USB data cable</td><td>2</td></tr>
+      <tr><td>Power bank for the island</td><td>1</td></tr>
+      ${kit.map(([, p]) => `<tr><td>${esc(p.label)}</td><td>${esc(p.kit)}</td></tr>`).join('')}
+      <tr><td>Jumper wires in the 10 code colours (F–F and M–F)</td><td>about 30</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="stage">
+    <h3><b>3</b>Software, once per laptop</h3>
+    <ol class="steps">
+      <li><div>Install <b>Arduino IDE 2</b> and the <b>ESP8266</b> board package.</div></li>
+      <li><div>Add the <b>BeaconAria</b> library (repository <code>library/</code> folder as a ZIP) plus <b>DHT sensor library</b> and <b>Adafruit Unified Sensor</b>.</div></li>
+      <li><div>Open the dashboard in Chrome or Edge, join your session, and type your HOST_ID and TEAM_KEY at the top of this guide. Every code snippet fills itself in.</div></li>
+    </ol>
+  </section>
+  ${pager('start')}`;
+}
+
+function bonusPage() {
+  const parts = partsFor(BONUS);
+  return `
+  <div class="kicker">Side-quest · ${esc(BONUS.concept.title)}</div>
+  <h2>${esc(BONUS.codename)}</h2>
+  <p class="lead">${esc(BONUS.narrative.hook)}</p>
+  <section class="stage">
+    <h3><b>A</b>Bench board only</h3>
+    <div class="cols">
+      <div><h4>Wire it</h4><ol class="steps">${parts.flatMap(p => p.connections.map(c => `<li><div>${wireLine(c)}</div></li>`)).join('')}</ol>
+      <div class="note">A0 has no colour of its own: use a white wire with a tape tag.</div></div>
+      <div class="fig">${diagram(parts, 'Bonus wiring')}</div>
+    </div>
+    <h4>Upload and run</h4>
+    <ol class="steps">
+      <li><div>Open <b>File → Examples → BeaconAria → ${esc(BONUS.exampleSketch)}</b>, add your ThingSpeak write key and:<pre>${settingsSnippet(BONUS)}</pre></div></li>
+      <li><div>${esc(BONUS.narrative.successCriteria)}</div></li>
+    </ol>
+  </section>
+  ${pager('bonus')}`;
+}
+
+function instructorPage() {
+  return `
+  <div class="kicker">Instructor</div>
+  <h2>Prepare the island boards</h2>
+  <p class="lead">Do this once per kit before the workshop. The island board must already hold Island OS, because teams never upload to it.</p>
+  <section class="stage">
+    <h3><b>1</b>Create the session in advance</h3>
+    <ol class="steps">
+      <li><div>Open the dashboard → <b>Host new mission</b> → generate the host ID and start it with your team count. Note the host ID and every team key.</div></li>
+      <li><div>On workshop day, open the same browser and click <b>Resume session</b>, so the IDs flashed into the islands still match.</div></li>
+    </ol>
+  </section>
+  <section class="stage">
+    <h3><b>2</b>Flash Island OS onto each island board</h3>
+    <ol class="steps">
+      <li><div>Open <b>File → Examples → BeaconAria → IslandOS</b> (<a href="${REPO}IslandOS/IslandOS.ino" target="_blank" rel="noopener">view source</a>).</div></li>
+      <li><div>Fill in the cloud settings, the classroom Wi-Fi, the host ID and that kit's team key, then upload.</div></li>
+      <li><div>Label the island with its team name and unplug it. It stays unpowered until Mission 7.</div></li>
+    </ol>
+    <div class="note">Island OS reports every light and sensor change over USB (<code>[BEACON:STATE:…]</code>), so the live digital twin can mirror the real island.</div>
+  </section>
+  <section class="stage">
+    <h3><b>3</b>During the workshop</h3>
+    <ol class="steps">
+      <li><div>Missions 1–6 report from the bench boards over USB, so progress appears on the dashboard as usual.</div></li>
+      <li><div>Before each team powers on, glance at their install checklist and the final inspection table.</div></li>
+      <li><div>For Mission 7, open the team's briefing on the dashboard and press <b>⚡ Authorize Final Beacon</b> when they're ready.</div></li>
+    </ol>
+  </section>
+  ${pager('instructor')}`;
+}
+
+const ORDER = () => ['start', ...MISSIONS.filter(m => m.id < 7).map(m => 'm' + m.id), 'm7', ...(BONUS ? ['bonus'] : []), 'instructor'];
+const TITLE = (r) => r === 'start' ? 'Kit, colours, setup' : r === 'm7' ? 'Power on + launch' : r === 'bonus' ? BONUS.codename : r === 'instructor' ? 'Prepare the island boards' : MISSIONS.find(m => 'm' + m.id === r).codename;
+function pager(cur) {
+  const o = ORDER(), i = o.indexOf(cur), p = o[i - 1], n = o[i + 1];
+  return `<div class="pager">${p ? `<a href="#${p}">← ${esc(TITLE(p))}</a>` : '<span></span>'}${n ? `<a href="#${n}">${esc(TITLE(n))} →</a>` : ''}</div>`;
+}
+
+function route() {
+  const r = (location.hash || '#start').slice(1);
+  const cur = ORDER().includes(r) ? r : 'start';
+  let html;
+  if (cur === 'start') html = startPage();
+  else if (cur === 'm7') html = powerOnPage();
+  else if (cur === 'bonus') html = bonusPage();
+  else if (cur === 'instructor') html = instructorPage();
+  else html = missionPage(MISSIONS.find(m => 'm' + m.id === cur));
+  $('main').innerHTML = html;
+  $('nav').innerHTML = navHtml(cur);
+  document.title = 'Mission Guide';
+  window.scrollTo(0, 0);
+  const list = document.querySelector('.check');
+  if (list) list.addEventListener('change', (e) => {
+    const m = list.dataset.m, tk = team().key;
+    store.set(`ck:${tk}:${m}:${e.target.dataset.i}`, e.target.checked);
+    const all = [...list.querySelectorAll('input')].every(x => x.checked);
+    store.set(`installed:${tk}:${m}`, all);
+    $('doneMsg').hidden = !all;
+    $('nav').innerHTML = navHtml(cur);
+  });
+}
+
+(async () => {
+  try {
+    C = await load();
+  } catch (e) {
+    $('main').innerHTML = '<p>Could not load missions.json. Serve the repository folder (for example <code>python3 -m http.server</code>) and open <code>/guide/</code>.</p>';
+    return;
+  }
+  WC = C.hardware.wireColors; PARTS = C.hardware.parts;
+  MISSIONS = C.missions.slice().sort((a, b) => a.order - b.order);
+  BONUS = (C.bonusMissions || [])[0];
+  MISSIONS.forEach(m => m.hardware.components.forEach(id => { const p = partOf(id); if (!(p.id in firstUse)) firstUse[p.id] = m.id; }));
+  $('hostId').value = store.get('host', '');
+  $('teamKey').value = store.get('key', '');
+  $('hostId').addEventListener('input', e => { store.set('host', e.target.value.trim()); route(); });
+  $('teamKey').addEventListener('change', e => { const v = e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_'); e.target.value = v; store.set('key', v); route(); });
+  addEventListener('hashchange', route);
+  route();
+})();
+}
+</script>
+</body>
+</html>

@@ -25,6 +25,7 @@ LastBeacon_IoT_Platform/
 ├── missions.json      <- Canonical mission contract (single source of truth)
 ├── library/           <- BeaconAria Arduino library (src + examples = the 7 missions + bonus)
 ├── dashboard/         <- Real-time 3D facilitator dashboard (includes an offline Demo mode)
+├── guide/             <- Step-by-step Mission Guide (bench board -> island board), generated from missions.json
 ├── supabase/          <- Database schema (schema.sql, safe to re-run)
 ├── tests/             <- Dashboard smoke test (Playwright, runs in Demo mode)
 ├── instruments/       <- Evaluation instruments
@@ -52,6 +53,9 @@ Open **http://localhost:8000/dashboard/** in Chrome or Edge and click **Try demo
 
 Prerequisites: Arduino IDE 2.x, NodeMCU ESP8266, a free Supabase account, Chrome or Edge.
 See [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) for complete step-by-step instructions, the wiring map and troubleshooting.
+
+### 3. Build the island, mission by mission
+Open **http://localhost:8000/guide/** for the Mission Guide. Each team proves every mission on a *bench* board, then copies the wiring (same pins, same colour-coded wires) onto its *island* board with the power off. After Mission 6 the island is switched on for the first time and runs the preloaded **Island OS** firmware (`library/examples/IslandOS`).
 
 ---
 

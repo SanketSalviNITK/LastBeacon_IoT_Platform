@@ -9,7 +9,7 @@
   #include <WiFi.h>
 #endif
 
-#define BEACON_ARIA_VERSION "1.2.0"
+#define BEACON_ARIA_VERSION "1.3.0"
 
 // ---------------------------------------------------------------------------
 // [ CLOUD CONFIGURATION ]
@@ -52,6 +52,9 @@ class BeaconAria {
     // writes to the cloud only once per mission, retrying if the write failed.
     void syncMission(int missionNum, const char* status = "COMPLETED");
     void sendTelemetry(const char* key, float value, int missionNum = 0);
+    // USB-only live state for the digital twin, e.g. reportState("LED_R", 1).
+    // Format: [BEACON:STATE:HOST:TEAM:KEY:VALUE]. Cheap enough to call on every change.
+    void reportState(const char* key, float value);
     void log(const String& message);
     // Mission 7 double-key: true once the instructor presses AUTHORIZE on the dashboard.
     bool isMissionAuthorized(int missionNum);
